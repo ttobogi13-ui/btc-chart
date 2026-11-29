@@ -20,7 +20,7 @@
    COLOUR exchange-terminal dark: near-black ground, green up / red down, yellow/magenta/blue MAs, cream Bollinger
    TYPE IBM Plex Sans KR 700 + 400
    LAYOUT laptop: title+KPIs across, chart left / checklist right; phone: title, KPIs, chart, checklist */
-:root{color-scheme:dark;--bg:#0b0e11;--ink:#eaecef;--mute:#848e9c;--line:#2b3139;--panel:#161a1e;--up:#2ebd85;--dn:#f6465d;--res:#f6465d;--sup:#2ebd85;--liq:#a77bff;--hi:#f0b90b;--hiInk:#0b0e11;--e20:#f0b90b;--e50:#e040fb;--e200:#3d7bff;--ok:#2ebd85;--warn:#f0a030;--bad:#f6465d;--bb:#ffffff;--macd:#f0b90b;--msig:#ff5c9a;--sk:#f5a623;--sd:#ff5c9a}
+:root{color-scheme:dark;--bg:#0b0e11;--ink:#eaecef;--mute:#848e9c;--line:#2b3139;--panel:#161a1e;--up:#2ebd85;--dn:#f6465d;--res:#f6465d;--sup:#2ebd85;--liq:#a77bff;--hi:#f0b90b;--hiInk:#0b0e11;--e20:#f0b90b;--e50:#e040fb;--e200:#3d7bff;--ok:#2ebd85;--warn:#f0a030;--bad:#f6465d;--bb:#ffffff;--macd:#f0b90b;--msig:#ff5c9a;--sk:#f5a623;--sd:#ff5c9a;--rsi:#b18cff}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -48,20 +48,23 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.12;letter-spacing:-.02em;margi
 .kpi.price strong{color:var(--hiInk);background:var(--hi);padding:0 6px;margin-left:-6px;border-radius:3px}
 .kpi em{font-style:normal;font-size:13px;margin-left:6px;white-space:nowrap}
 .main{display:grid;gap:20px;margin-top:20px}
-@media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 340px}.main>section{display:flex;flex-direction:column}.main>section .fig{flex:1;min-height:calc(520px + var(--xp,0px));height:auto}}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 340px}.main>section{display:flex;flex-direction:column}}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-bottom:8px;font-variant-numeric:tabular-nums}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+@media(max-width:700px){.chartcard{padding:8px;height:calc(100svh - 10px)}.main{gap:14px}}
+.legend{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin-bottom:8px;align-items:center}
 .zoom{display:flex;gap:6px;margin-left:auto;align-items:center}
 .zoom .tog{min-width:40px;font-size:16px;padding:6px 10px}
 .zhint{font-size:12px;color:var(--mute);margin:0 0 4px}
 .fig svg{cursor:grab}
-.tog{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}
+.tog{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;white-space:nowrap;flex:none;cursor:pointer}
 .tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hanote{font-size:12px;color:var(--mute);margin:0 0 4px}
+.legend span{flex:none}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
-.ohlc{color:var(--ink);font-size:13px;min-height:20px;font-variant-numeric:tabular-nums;margin-bottom:4px}
-.fig{position:relative;height:calc(clamp(420px,62vh,640px) + var(--xp,0px));touch-action:pan-y}
+.ohlc{color:var(--ink);font-size:12px;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.chartcard{display:flex;flex-direction:column;height:calc(100svh - 16px);min-height:480px;max-height:1200px;align-self:start}
+.fig{position:relative;flex:1;min-height:0;touch-action:pan-y}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font-size:12px;fill:var(--mute);font-family:inherit;font-variant-numeric:tabular-nums}
 h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
@@ -109,8 +112,8 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
   <div class="kpis" id="kpis"></div>
 
   <div class="main">
-    <section class="card">
-      <div class="tools"><button class="tog" id="bbTog" aria-pressed="false">볼린저밴드</button><button class="tog" id="haTog" aria-pressed="false">하이킨아시</button><button class="tog" id="stTog" aria-pressed="false">슈퍼트렌드</button><button class="tog" id="macdTog" aria-pressed="false">MACD</button><button class="tog" id="srsiTog" aria-pressed="false">스토캐스틱 RSI</button><span class="zoom"><button class="tog" id="zOut" aria-label="축소">−</button><button class="tog" id="zIn" aria-label="확대">+</button><button class="tog" id="zReset">최신</button></span></div>
+    <section class="card chartcard" id="chartcard">
+      <div class="tools"><button class="tog" id="bbTog" aria-pressed="false">볼린저밴드</button><button class="tog" id="haTog" aria-pressed="false">하이킨아시</button><button class="tog" id="stTog" aria-pressed="false">슈퍼트렌드</button><button class="tog" id="macdTog" aria-pressed="false">MACD</button><button class="tog" id="srsiTog" aria-pressed="false">스토캐스틱 RSI</button><button class="tog" id="rsiTog" aria-pressed="false">RSI</button><button class="tog" id="oiTog" aria-pressed="false">미결제약정</button><span class="zoom"><button class="tog" id="zOut" aria-label="축소">−</button><button class="tog" id="zIn" aria-label="확대">+</button><button class="tog" id="zReset">최신</button></span></div>
       <div class="legend">
         <span><i style="background:var(--e20)"></i>EMA 20</span>
         <span><i style="background:var(--e50)"></i>EMA 50</span>
@@ -121,7 +124,6 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
         <span id="bbLeg" hidden><i style="background:var(--bb)"></i>볼린저밴드 (20, 2)</span>
       </div>
       <div class="ohlc" id="ohlc"></div>
-      <p class="zhint" id="zhint">두 손가락으로 벌리거나 오므려 확대·축소, 옆으로 밀어 지난 봉 보기. PC는 마우스 휠과 드래그.</p>
       <p class="hanote" id="haNote" hidden>하이킨아시는 봉 모양만 바꿉니다. 위 숫자와 모든 분석은 실제 가격 기준입니다.</p>
       <div class="fig" id="fig"><svg id="svg"></svg></div>
     </section>
@@ -163,7 +165,7 @@ const OIP=new Set(['5m','15m','1h','2h','4h','1d']);
 const TFN={"5m": "5분", "15m": "15분", "1h": "1시간", "2h": "2시간", "4h": "4시간", "1d": "일봉", "3d": "3일봉", "1w": "주봉", "1M": "월봉", "1y": "연봉"};
 const dl=t=>{const d=new Date(t),p2=n=>String(n).padStart(2,'0');if(S.tf==='1y')return d.getFullYear()+'년';if(S.tf==='1M')return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`;if(TF[S.tf]>=864e5)return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;return `${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 let SV={};try{SV=JSON.parse(localStorage.getItem('lv-check')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('lv-check',JSON.stringify({bb:S.bb,ha:S.ha,st:S.st,macd:S.macd,srsi:S.srsi,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,fx:$('#fx').value}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('lv-check',JSON.stringify({bb:S.bb,ha:S.ha,st:S.st,macd:S.macd,srsi:S.srsi,rsi:S.rsi,oiOn:S.oiOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,fx:$('#fx').value}))}catch(e){}};
 const S={sym:'BTCUSDT',tf:'4h',live:false,k:[],oi:[],ls:null,fund:null,side:'long',lev:5,entry:null,hover:null,A:null,at:null};
 const fmt=(n,d)=>{if(d===undefined)d=n>=1000?0:2;return n.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d})};
 const pct=(n,d=2)=>(n>0?'+':'')+n.toFixed(d)+'%';
@@ -258,7 +260,7 @@ function analyze(){
   let trend='횡보';
   if(price>e50[N-1]&&e50[N-1]>e200[N-1]&&s50>0)trend='상승';
   else if(price<e50[N-1]&&e50[N-1]<e200[N-1]&&s50<0)trend='하락';
-  S.A={macd,msig,mhist,sK,sD,st,sdir,bbM,bbU,bbL,bbSq,cl,price,e20,e50,e200,res,sup,bins,lo,hi,bw,VIS,liqUp,liqDn,vr,ch24,chL,oiCh,trend,s50,maxRes:Math.max(1,...cl.map(g=>g.n))};
+  S.A={rsi,macd,msig,mhist,sK,sD,st,sdir,bbM,bbU,bbL,bbSq,cl,price,e20,e50,e200,res,sup,bins,lo,hi,bw,VIS,liqUp,liqDn,vr,ch24,chL,oiCh,trend,s50,maxRes:Math.max(1,...cl.map(g=>g.n))};
 }
 
 function render(){
@@ -294,6 +296,7 @@ function signals(){
   {const n=N_(A),h=A.mhist,cx=[1,2,3].some(j=>n-j>=0&&Math.sign(h[n-j+1])!==Math.sign(h[n-j]));
    L.push(h[n]>0?[cx?'ok':h[n]<h[n-1]?'warn':'ok',cx?'MACD 골든크로스':'MACD 상승 우위',cx?'최근 3봉 안에 시그널선 위로 교차':h[n]<h[n-1]?'히스토그램이 줄어 상승 힘이 약해지는 중':'히스토그램 확대 중']:[cx?'warn':'warn',cx?'MACD 데드크로스':'MACD 하락 우위',cx?'최근 3봉 안에 시그널선 아래로 교차':h[n]>h[n-1]?'하락 힘이 약해지는 중':'히스토그램 확대 중'])}
   {const n=N_(A),k=A.sK[n],d=A.sD[n];
+   {const r=A.rsi[n];L.push(r>70?['warn','RSI 과매수',`RSI ${r.toFixed(1)}. 70 이상, 추격 롱 주의`]:r<30?['warn','RSI 과매도',`RSI ${r.toFixed(1)}. 30 이하, 추격 숏 주의`]:['ok','RSI 중립',`RSI ${r.toFixed(1)}`])}
    L.push(k>80?['warn','스토캐스틱 RSI 과매수',`K ${k.toFixed(1)} / D ${d.toFixed(1)}. 신규 롱은 불리합니다`]:k<20?['warn','스토캐스틱 RSI 과매도',`K ${k.toFixed(1)} / D ${d.toFixed(1)}. 신규 숏은 불리합니다`]:['ok','스토캐스틱 RSI 중립',`K ${k.toFixed(1)} / D ${d.toFixed(1)}`])}
   L.push(A.vr>1.5?['ok','거래량 활발',`직전 봉 거래량이 20봉 평균의 ${A.vr.toFixed(1)}배`]:A.vr<0.7?['warn','거래량 한산',`평균의 ${A.vr.toFixed(1)}배. 돌파가 나와도 신뢰도가 낮습니다`]:['ok','거래량 보통',`평균의 ${A.vr.toFixed(1)}배`]);
   const r=A.res[0],s=A.sup[0];
@@ -355,16 +358,18 @@ function draw(){
   const svg=$('#svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
   const K=S.k,NN=K.length,defV=W<560?90:180,VIS=Math.max(20,Math.min(NN,Math.round(S.vis||defV)));S.off=Math.max(-Math.round(VIS*0.5),Math.min(Math.round(S.off??-VIS*0.15),NN-VIS));const Nv=NN-S.off,i0=Nv-VIS,N=Math.min(Nv,NN);
   const mR=W<560?54:66,mL=4,pT=6,plotW=W-mL-mR;
-  const xP=(S.macd?1:0)+(S.srsi?1:0),PH=96,avail=H-22-pT-20-xP*(PH+10);
-  const pH=Math.round(avail*0.7),vT=pT+pH+10,vH=Math.round(avail*0.13),oT=vT+vH+10,oH=avail-pH-vH;
-  const mT=oT+oH+10,sT=mT+(S.macd?PH+10:0);
+  const G=6,panes=[['v',.8],...(S.oiOn?[['o',.8]]:[]),...(S.macd?[['m',1]]:[]),...(S.srsi?[['s',1]]:[]),...(S.rsi?[['r',1]]:[])];
+  const wsum=4.2+panes.reduce((a,q)=>a+q[1],0),avail=H-22-pT-G*panes.length;
+  const pH=Math.round(avail*4.2/wsum);let cur=pT+pH;const PT={};panes.forEach(([k,w])=>{cur+=G;const h=Math.round(avail*w/wsum);PT[k]=[cur,h];cur+=h});
+  const [vT,vH]=PT.v,[oT,oH]=PT.o||[0,0],[mT,mH]=PT.m||[0,0],[sT,sH]=PT.s||[0,0],[rT,rH]=PT.r||[0,0];
+  const sep=t=>o+=`<line x1="${mL}" x2="${W}" y1="${t-G/2}" y2="${t-G/2}" stroke="var(--line)"/>`;
   let lo=Infinity,hi=-Infinity;for(let i=i0;i<N;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h)}
   if(S.bb)for(let i=i0;i<N;i++){hi=Math.max(hi,A.bbU[i]);lo=Math.min(lo,A.bbL[i])}
   const CK=S.ha?(()=>{const H=[];for(let i=0;i<N;i++){const k=K[i],c=(k.o+k.h+k.l+k.c)/4,o=i?(H[i-1].o+H[i-1].c)/2:(k.o+k.c)/2;H.push({o,c,h:Math.max(k.h,o,c),l:Math.min(k.l,o,c)})}return H})():K;
   const r0=A.res[0],s0=A.sup[0];if(r0&&r0.p<A.price*1.2)hi=Math.max(hi,r0.p);if(s0&&s0.p>A.price*0.8)lo=Math.min(lo,s0.p);
   const pd=(hi-lo)*0.05;lo-=pd;hi+=pd;
   const y=p=>pT+(hi-p)/(hi-lo)*pH,step=plotW/VIS,x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,Math.min(36,step*0.62));
-  let o='';
+  let o='';panes.forEach(([k])=>sep(PT[k][0]));
   // grid + axis
   const tk=nice((hi-lo)/5);
   for(let p=Math.ceil(lo/tk)*tk;p<hi;p+=tk)o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${W-mR+6}" y="${y(p)+4}">${fmt(p)}</text>`;
@@ -396,7 +401,7 @@ function draw(){
   let vm=0;for(let i=i0;i<N;i++)vm=Math.max(vm,K[i].v);
   for(let i=i0;i<N;i++){const k=K[i],h=k.v/vm*vH;o+=`<rect x="${x(i)-cw/2}" y="${vT+vH-h}" width="${cw}" height="${h}" fill="${k.c>=k.o?'var(--up)':'var(--dn)'}" opacity=".45"/>`}
   o+=`<text x="${mL+4}" y="${vT+12}" style="fill:var(--ink)">거래량</text>`;
-  // OI
+  if(S.oiOn){
   const oi=S.oi.filter(r=>r.t>=K[i0].t&&r.t<=K[N-1].t);
   o+=`<text x="${mL+4}" y="${oT+12}" style="fill:var(--ink)">미결제약정</text>`;
   if(oi.length>2){
@@ -405,16 +410,21 @@ function draw(){
     let d='';oi.forEach((r,j)=>d+=(j?'L':'M')+ox(r.t).toFixed(1)+' '+oy(r.v).toFixed(1));
     o+=`<path d="${d} L${ox(oi[oi.length-1].t)} ${oT+oH} L${ox(oi[0].t)} ${oT+oH}Z" fill="var(--liq)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--liq)" stroke-width="1.6"/>`;
     o+=`<text x="${W-mR+6}" y="${oy(oi[oi.length-1].v)+4}">${(oi[oi.length-1].v/1e9).toFixed(2)}B</text>`;
-  }else o+=`<text x="${mL+4}" y="${oT+30}">${OIP.has(S.tf)?'데이터 없음':'이 봉 단위는 제공되지 않습니다'}</text>`;
-  if(S.macd){const v=[];for(let i=i0;i<N;i++)v.push(Math.abs(A.macd[i]),Math.abs(A.msig[i]),Math.abs(A.mhist[i]));const mm=Math.max(...v)||1,my=q=>mT+PH/2-q/mm*(PH/2-4);
+  }else o+=`<text x="${mL+4}" y="${oT+28}">${OIP.has(S.tf)?'데이터 없음':'이 봉 단위는 제공되지 않습니다'}</text>`;}
+  if(S.macd){const v=[];for(let i=i0;i<N;i++)v.push(Math.abs(A.macd[i]),Math.abs(A.msig[i]),Math.abs(A.mhist[i]));const mm=Math.max(...v)||1,my=q=>mT+mH/2-q/mm*(mH/2-4);
     o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${my(0)}" y2="${my(0)}" stroke="var(--line)"/>`;
     for(let i=i0;i<N;i++){const h=A.mhist[i],up=h>=0,grow=i&&Math.abs(h)>=Math.abs(A.mhist[i-1]);o+=`<rect x="${x(i)-cw/2}" y="${Math.min(my(h),my(0))}" width="${cw}" height="${Math.max(1,Math.abs(my(h)-my(0)))}" fill="${up?'var(--up)':'var(--dn)'}" opacity="${grow?.9:.45}"/>`}
     const pl=(a,c)=>{let d='';for(let i=i0;i<N;i++)d+=(i===i0?'M':'L')+x(i).toFixed(1)+' '+my(a[i]).toFixed(1);o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.3"/>`};pl(A.macd,'var(--macd)');pl(A.msig,'var(--msig)');
     const n=N-1,dg=A.price>=1000?1:3;o+=`<text x="${mL+4}" y="${mT+12}" style="fill:var(--ink)">MACD(12,26,9) <tspan style="fill:var(--macd)">${A.macd[n].toFixed(dg)}</tspan> <tspan style="fill:var(--msig)">${A.msig[n].toFixed(dg)}</tspan></text><text x="${W-mR+6}" y="${my(0)+4}">0</text>`}
-  if(S.srsi){const sy=q=>sT+4+(100-q)/100*(PH-8);
+  if(S.srsi){const sy=q=>sT+4+(100-q)/100*(sH-8);
     [20,80].forEach(q=>o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${sy(q)}" y2="${sy(q)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${W-mR+6}" y="${sy(q)+4}">${q}</text>`);
     const pl=(a,c)=>{let d='';for(let i=i0;i<N;i++)d+=(i===i0?'M':'L')+x(i).toFixed(1)+' '+sy(a[i]).toFixed(1);o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.3"/>`};pl(A.sK,'var(--sk)');pl(A.sD,'var(--sd)');
     const n=N-1;o+=`<text x="${mL+4}" y="${sT+12}" style="fill:var(--ink)">StochRSI(14,14,3,3) <tspan style="fill:var(--sk)">${A.sK[n].toFixed(2)}</tspan> <tspan style="fill:var(--sd)">${A.sD[n].toFixed(2)}</tspan></text>`}
+  if(S.rsi){const ry=q=>rT+4+(100-q)/100*(rH-8);
+    [30,70].forEach(q=>o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${ry(q)}" y2="${ry(q)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${W-mR+6}" y="${ry(q)+4}">${q}</text>`);
+    o+=`<rect x="${mL}" y="${ry(70)}" width="${plotW}" height="${ry(30)-ry(70)}" fill="var(--rsi)" opacity=".06"/>`;
+    let d='';for(let i=i0;i<N;i++)d+=(i===i0?'M':'L')+x(i).toFixed(1)+' '+ry(A.rsi[i]).toFixed(1);o+=`<path d="${d}" fill="none" stroke="var(--rsi)" stroke-width="1.4"/>`;
+    o+=`<text x="${mL+4}" y="${rT+12}" style="fill:var(--ink)">RSI(14) <tspan style="fill:var(--rsi)">${A.rsi[N-1].toFixed(2)}</tspan></text>`}
   // dates
   const every=Math.ceil(VIS/(W<560?4:7));
   for(let i=i0+Math.ceil(every/2);i<Nv-2;i+=every){const tt=i<NN?K[i].t:K[NN-1].t+(i-NN+1)*TF[S.tf];o+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${dl(tt)}</text>`}
@@ -449,7 +459,7 @@ $('#zReset').addEventListener('click',()=>{S.vis=null;S.off=null;S.moved=false;S
 const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
 seg('#symSeg','sym',()=>load(true));seg('#tfSeg','tf',()=>{save();load(false)});seg('#sideSeg','side',position);
 $('#refresh').addEventListener('click',()=>load(false));
-const TG=[['bbTog','bb'],['haTog','ha'],['stTog','st'],['macdTog','macd'],['srsiTog','srsi']];
+const TG=[['bbTog','bb'],['haTog','ha'],['stTog','st'],['macdTog','macd'],['srsiTog','srsi'],['rsiTog','rsi'],['oiTog','oiOn']];
 const togSync=()=>{TG.forEach(([id,k])=>$('#'+id).setAttribute('aria-pressed',!!S[k]));$('#bbLeg').hidden=!S.bb;$('#haNote').hidden=!S.ha;$('#fig').style.setProperty('--xp',((S.macd?1:0)+(S.srsi?1:0))*106+'px')};
 TG.forEach(([id,k])=>$('#'+id).addEventListener('click',()=>{S[k]=!S[k];togSync();save();draw()}));
 $('#lev').addEventListener('input',e=>{S.lev=+e.target.value;$('#levVal').textContent=S.lev+'배';position()});
@@ -460,7 +470,7 @@ const restore=()=>{
   if(SV.sym)S.sym=SV.sym;if(SV.tf&&TF[SV.tf])S.tf=SV.tf;if(SV.side)S.side=SV.side;if(SV.lev)S.lev=+SV.lev;
   [['#symSeg',S.sym],['#tfSeg',S.tf],['#sideSeg',S.side]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
   $('#lev').value=S.lev;$('#levVal').textContent=S.lev+'배';
-  S.bb=SV.bb??true;S.ha=!!SV.ha;S.st=SV.st??true;S.macd=SV.macd??true;S.srsi=SV.srsi??true;togSync();
+  S.bb=SV.bb??true;S.ha=!!SV.ha;S.st=SV.st??true;S.macd=SV.macd??true;S.srsi=SV.srsi??true;S.rsi=SV.rsi??true;S.oiOn=SV.oiOn??true;togSync();
   if(SV.margin)$('#margin').value=SV.margin;if(SV.fx)$('#fx').value=SV.fx;
   if(SV.entry&&SV.sym===S.sym){S.entry=+SV.entry;$('#entry').value=SV.entry;return false}return true;
 };
