@@ -155,7 +155,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3><span class="sw" style="background:var(--liq)"></span>청산 밀집 추정</h3><p>최근 거래량과 10·25·50·100배 가정으로 계산한 추정치입니다. 이미 가격이 지나간 청산 구간은 지웁니다. 실제 포지션 정보가 아닙니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 10 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -466,6 +466,7 @@ TG.forEach(([id,k])=>$('#'+id).addEventListener('click',()=>{S[k]=!S[k];togSync(
 $('#lev').addEventListener('input',e=>{S.lev=+e.target.value;$('#levVal').textContent=S.lev+'배';position()});
 $('#entry').addEventListener('input',position);$('#margin').addEventListener('input',position);$('#fx').addEventListener('input',position);
 $('#useNow').addEventListener('click',()=>{$('#entry').value=+S.A.price.toFixed(S.A.price>=1000?0:2);position()});
+let fixW=0;const fitCard=()=>{const w=window.innerWidth;if(w===fixW)return;fixW=w;$('#chartcard').style.height=Math.max(480,Math.min(1200,window.innerHeight-(w<=700?10:16)))+'px'};fitCard();addEventListener('resize',fitCard);addEventListener('orientationchange',()=>{fixW=0;setTimeout(fitCard,300)});
 let lastWH='';const ro=new ResizeObserver(()=>{const f=$('#fig'),k=f.clientWidth+'x'+f.clientHeight;if(k!==lastWH){lastWH=k;draw()}});ro.observe($('#fig'));
 const restore=()=>{
   if(SV.sym)S.sym=SV.sym;if(SV.tf&&TF[SV.tf])S.tf=SV.tf;if(SV.side)S.side=SV.side;if(SV.lev)S.lev=+SV.lev;
