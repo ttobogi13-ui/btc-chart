@@ -20,7 +20,7 @@
    COLOUR exchange-terminal dark: near-black ground, green up / red down, yellow/magenta/blue MAs, cream Bollinger
    TYPE IBM Plex Sans KR 700 + 400
    LAYOUT laptop: title+KPIs across, chart left / checklist right; phone: title, KPIs, chart, checklist */
-:root{color-scheme:dark;--bg:#0b0e11;--ink:#eaecef;--mute:#848e9c;--line:#2b3139;--panel:#161a1e;--up:#2ebd85;--dn:#f6465d;--res:#f6465d;--sup:#2ebd85;--liq:#a77bff;--hi:#f0b90b;--hiInk:#0b0e11;--e20:#f0b90b;--e50:#e040fb;--e200:#3d7bff;--ok:#2ebd85;--warn:#f0a030;--bad:#f6465d;--bb:#ffffff;--macd:#f0b90b;--msig:#ff5c9a;--sk:#f5a623;--sd:#ff5c9a;--rsi:#b18cff}
+:root{color-scheme:dark;--bg:#0b0e11;--ink:#eaecef;--mute:#848e9c;--line:#2b3139;--panel:#161a1e;--up:#2ebd85;--dn:#f6465d;--res:#f6465d;--sup:#2ebd85;--liq:#a77bff;--hi:#f0b90b;--hiInk:#0b0e11;--e20:#ff3b3b;--e50:#f0b90b;--e200:#3d7bff;--ok:#2ebd85;--warn:#f0a030;--bad:#f6465d;--bb:#ffffff;--macd:#f0b90b;--msig:#ff5c9a;--sk:#f5a623;--sd:#ff5c9a;--rsi:#b18cff}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(12px,2vw,28px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -156,7 +156,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3><span class="sw" style="background:var(--liq)"></span>청산 밀집 추정</h3><p>최근 거래량과 10·25·50·100배 가정으로 계산한 추정치입니다. 이미 가격이 지나간 청산 구간은 지웁니다. 실제 포지션 정보가 아닙니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 13 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 14 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
