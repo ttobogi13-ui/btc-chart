@@ -1,6 +1,6 @@
 // App shell cache: always try the network first so updates arrive right away,
 // fall back to the cached copy when offline. Market data (other hosts) is never cached.
-const CACHE = 'shell-v23';
+const CACHE = 'shell-v24';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

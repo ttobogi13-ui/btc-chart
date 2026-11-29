@@ -143,7 +143,6 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
         <div class="row"><label>방향</label><div class="seg" id="sideSeg"><button data-v="long" aria-pressed="true">롱</button><button data-v="short" aria-pressed="false">숏</button></div></div>
         <div class="row"><label for="entry">진입가</label><input type="number" id="entry" inputmode="decimal"><button class="btn" id="useNow">현재가</button></div>
         <div class="row"><label for="margin">투입 금액</label><input type="number" id="margin" inputmode="decimal" placeholder="예: 100"><span class="unit">USDT (증거금)</span></div>
-        <div class="row"><label for="fx">환율</label><input type="number" id="fx" inputmode="decimal" value="1400"><span class="unit">원 / 1 USDT</span></div>
         <div class="row"><label for="lev">배율</label><input type="range" id="lev" min="1" max="125" value="5"><span class="levval" id="levVal">5배</span></div>
         <div class="res" id="res"></div>
         <p class="note" id="posNote"></p>
@@ -162,7 +161,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>롱 스퀴즈와 숏 스퀴즈</h3><p>한쪽 포지션이 너무 몰린 상태에서 가격이 반대로 움직이면 청산이 줄줄이 터지며 움직임이 커지는 현상입니다. 롱 스퀴즈는 롱 쏠림, 높은 펀딩비, 늘어나는 미결제약정, 바로 아래 청산 구간이 겹칠 때 위험합니다. 숏 스퀴즈는 그 반대입니다. 점검표는 이 네 조건 중 몇 개가 맞는지로 위험을 표시합니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 23 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 24 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -179,7 +178,7 @@ const OIP=new Set(['5m','15m','1h','2h','4h','1d']);
 const TFN={"5m": "5분", "15m": "15분", "1h": "1시간", "2h": "2시간", "4h": "4시간", "1d": "일봉", "3d": "3일봉", "1w": "주봉", "1M": "월봉", "1y": "연봉"};
 const dl=t=>{const d=new Date(t),p2=n=>String(n).padStart(2,'0');if(S.tf==='1y')return d.getFullYear()+'년';if(S.tf==='1M')return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`;if(TF[S.tf]>=864e5)return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;return `${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 let SV={};try{SV=JSON.parse(localStorage.getItem('lv-check')||'{}')}catch(e){}
-const save=()=>{try{SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value};localStorage.setItem('lv-check',JSON.stringify({pos:SV.pos,bb:S.bb,ha:S.ha,st:S.st,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,fx:$('#fx').value}))}catch(e){}};
+const save=()=>{try{SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value};localStorage.setItem('lv-check',JSON.stringify({pos:SV.pos,bb:S.bb,ha:S.ha,st:S.st,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value}))}catch(e){}};
 const S={sym:'BTCUSDT',tf:'4h',live:false,k:[],oi:[],ls:null,fund:null,side:'long',lev:5,entry:null,hover:null,A:null,at:null};
 const fmt=(n,d)=>{if(d===undefined)d=n>=1000?0:2;return n.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d})};
 const pct=(n,d=2)=>(n>0?'+':'')+n.toFixed(d)+'%';
@@ -344,7 +343,7 @@ function signals(){
 
 function position(){
   const A=S.A;if(!A)return;
-  const e=+$('#entry').value||A.price,L=S.lev,long=S.side==='long',M=+$('#margin').value||0,fx=+$('#fx').value||0;
+  const e=+$('#entry').value||A.price,L=S.lev,long=S.side==='long',M=+$('#margin').value||0;
   S.entry=e;
   const liq=long?e*(1-1/L+0.005):e*(1+1/L-0.005);
   const dist=Math.abs(liq/A.price-1)*100;
@@ -354,14 +353,13 @@ function position(){
   const valid=sl&&(long?sl<e:sl>e);
   S.myLiq=L>1?liq:null;S.mySl=valid?sl:null;
   const usd=v=>`${v<0?'−':v>0&&v!==M*L?'':''}${fmt(Math.abs(v),2)} USDT`;
-  const krw=v=>fx?`약 ${Math.round(Math.abs(v)*fx).toLocaleString('ko-KR')}원`:'';
   const rows=[];
   if(M>0){
     const size=M*L,qty=size/e,pnl=qty*(A.price-e)*(long?1:-1),roe=pnl/M*100,c=pnl>0?'up':pnl<0?'dn':'ink';
-    rows.push(['포지션 규모',`${fmt(size,2)} USDT`,`${fmt(qty,qty<1?4:2)} ${S.sym.replace('USDT','')} · ${krw(size)}`]);
-    rows.push(['현재 평가손익',`<span style="color:${cssv(c)}">${pnl>0?'+':pnl<0?'−':''}${fmt(Math.abs(pnl),2)} USDT (${pct(roe,1)})</span>`,krw(pnl)]);
-    if(valid){const loss=qty*Math.abs(sl-e);rows.push(['손절 시 손실',`−${fmt(loss,2)} USDT (${(slPct*L).toFixed(0)}%)`,krw(loss)])}
-    rows.push(['청산 시 손실',L>1?`−${fmt(M,2)} USDT (100%)`:'–',L>1?krw(M):'']);
+    rows.push(['포지션 규모',`${fmt(size,2)} USDT`,`${fmt(qty,qty<1?4:2)} ${S.sym.replace('USDT','')}`]);
+    rows.push(['현재 평가손익',`<span style="color:${cssv(c)}">${pnl>0?'+':pnl<0?'−':''}${fmt(Math.abs(pnl),2)} USDT (${pct(roe,1)})</span>`,'']);
+    if(valid){const loss=qty*Math.abs(sl-e);rows.push(['손절 시 손실',`−${fmt(loss,2)} USDT (${(slPct*L).toFixed(0)}%)`,''])}
+    rows.push(['청산 시 손실',L>1?`−${fmt(M,2)} USDT (100%)`:'–','']);
   }
   rows.push(['청산가 (추정)',L>1?fmt(liq):'없음',L>1?`현재가에서 ${dist.toFixed(1)}%`:'']);
   rows.push(['손절 제안',valid?`${fmt(sl)} (${slPct.toFixed(1)}%)`:'–',valid?(long?'진입가 아래 첫 지지선 밑':'진입가 위 첫 저항선 위'):'진입가 기준 맞는 지지·저항 없음']);
@@ -483,7 +481,7 @@ const TG=[['bbTog','bb'],['haTog','ha'],['stTog','st'],['macdTog','macd'],['srsi
 const togSync=()=>{TG.forEach(([id,k])=>$('#'+id).setAttribute('aria-pressed',!!S[k]));$('#bbLeg').hidden=!S.bb;$('#haNote').hidden=!S.ha;$('#fig').style.setProperty('--xp',((S.macd?1:0)+(S.srsi?1:0))*106+'px')};
 TG.forEach(([id,k])=>$('#'+id).addEventListener('click',()=>{S[k]=!S[k];togSync();save();draw()}));
 $('#lev').addEventListener('input',e=>{S.lev=+e.target.value;$('#levVal').textContent=S.lev+'배';position()});
-$('#entry').addEventListener('input',position);$('#margin').addEventListener('input',position);$('#fx').addEventListener('input',position);
+$('#entry').addEventListener('input',position);$('#margin').addEventListener('input',position);
 $('#useNow').addEventListener('click',()=>{$('#entry').value=+S.A.price.toFixed(S.A.price>=1000?0:2);position()});
 let fixW=0;const fitCard=()=>{const w=window.innerWidth;if(w===fixW)return;fixW=w;$('#chartcard').style.height=Math.max(480,Math.min(1200,window.innerHeight-(w<=700?10:16)))+'px'};fitCard();addEventListener('resize',fitCard);addEventListener('orientationchange',()=>{fixW=0;setTimeout(fitCard,300)});
 let lastWH='';const ro=new ResizeObserver(()=>{const f=$('#fig'),k=f.clientWidth+'x'+f.clientHeight;if(k!==lastWH){lastWH=k;draw()}});ro.observe($('#fig'));
@@ -499,7 +497,7 @@ const restore=()=>{
   [['#symSeg',S.sym],['#tfSeg',S.tf],['#sideSeg',S.side]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
   $('#lev').value=S.lev;$('#levVal').textContent=S.lev+'배';
   S.bb=SV.bb??true;S.ha=!!SV.ha;S.st=SV.st??true;S.macd=SV.macd??true;S.srsi=SV.srsi??true;S.oiOn=SV.oiOn??true;togSync();
-  if(SV.margin)$('#margin').value=SV.margin;if(SV.fx)$('#fx').value=SV.fx;
+  if(SV.margin)$('#margin').value=SV.margin;
   return !applyPos(S.sym);
 };
 load(restore());
