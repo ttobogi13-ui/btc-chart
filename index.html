@@ -166,7 +166,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>롱 스퀴즈와 숏 스퀴즈</h3><p>한쪽 포지션이 너무 몰린 상태에서 가격이 반대로 움직이면 청산이 줄줄이 터지며 움직임이 커지는 현상입니다. 롱 스퀴즈는 롱 쏠림, 높은 펀딩비, 늘어나는 미결제약정, 바로 아래 청산 구간이 겹칠 때 위험합니다. 숏 스퀴즈는 그 반대입니다. 점검표는 이 네 조건 중 몇 개가 맞는지로 위험을 표시합니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 34 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 35 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -511,6 +511,8 @@ function draw(){
   // hover
   const hi_=S.hover!=null&&S.hover>=i0?S.hover:N-1;
   if(S.hover!=null&&S.hover>=i0)o+=`<line x1="${x(hi_)}" x2="${x(hi_)}" y1="${pT}" y2="${H-22}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  if(S.hy!=null&&S.hy>=pT&&S.hy<=pT+pH){const hp=hi-(S.hy-pT)/pH*(hi-lo),dp=(hp/A.price-1)*100,yy=Math.max(pT+15,Math.min(pT+pH-15,S.hy));
+    o+=`<line x1="${mL}" x2="${W-mR+2}" y1="${S.hy}" y2="${S.hy}" stroke="var(--ink)" stroke-width=".8" stroke-dasharray="4 3"/><rect x="${W-mR+2}" y="${yy-15}" width="${mR-4}" height="30" rx="3" fill="var(--ink)"/><text x="${W-mR+5}" y="${yy-3}" style="fill:var(--bg);font-size:11px;font-weight:700;stroke:none">${fmt(hp)}</text><text x="${W-mR+5}" y="${yy+11}" style="fill:${dp>=0?'var(--up)':'var(--dn)'};font-size:10.5px;font-weight:700;stroke:none">${dp>=0?'+':''}${dp.toFixed(2)}%</text>`}
   svg.innerHTML=o;
   const k=K[hi_],d=new Date(k.t);
   $('#ohlc').textContent=`${dl(k.t)}   시 ${fmt(k.o)}  고 ${fmt(k.h)}  저 ${fmt(k.l)}  종 ${fmt(k.c)}  거래량 ${fmt(k.v,0)}`;
@@ -519,18 +521,18 @@ function draw(){
 
 const svgEl=$('#svg'),pts=new Map();let drag=null,pin=null;
 const setVis=v=>{const g=S._geo;if(!g)return;S.vis=Math.max(20,Math.min(g.NN,v));draw()};
-const hoverAt=x=>{const g=S._geo;if(!g)return;const r=svgEl.getBoundingClientRect();const i=g.i0+Math.floor((x-r.left-g.mL)/g.step);S.hover=Math.max(g.i0,Math.min(g.iE,i));draw()};
+const hoverAt=(x,yc,tap)=>{const g=S._geo;if(!g)return;const r=svgEl.getBoundingClientRect();if(yc!=null){const ny=yc-r.top;if(tap&&S.hy!=null&&Math.abs(ny-S.hy)<12&&S.hover!=null){S.hy=null;S.hover=null;draw();return}S.hy=ny}const i=g.i0+Math.floor((x-r.left-g.mL)/g.step);S.hover=Math.max(g.i0,Math.min(g.iE,i));draw()};
 svgEl.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svgEl.setPointerCapture(e.pointerId)}catch(_){}
   if(pts.size===1)drag={x:e.clientX,y:e.clientY,off:S.off,moved:false};
   if(pts.size===2){const [a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,vis:S._geo.VIS};drag=null}});
 svgEl.addEventListener('pointermove',e=>{
   if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pin&&pts.size===2){const [a,b]=[...pts.values()];setVis(pin.vis*pin.d/(Math.hypot(a.x-b.x,a.y-b.y)||1));return}
-  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved){if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)){drag=null;return}if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)drag.moved=true}if(drag.moved){S.moved=true;S.off=drag.off+dx/S._geo.step;S.hover=null;draw();return}}
-  if(e.pointerType==='mouse'&&!drag)hoverAt(e.clientX)});
-const endPt=e=>{if(drag&&!drag.moved&&e.type==='pointerup')hoverAt(e.clientX);pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size)drag=null};
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved){if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)){drag=null;return}if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)drag.moved=true}if(drag.moved){S.moved=true;S.off=drag.off+dx/S._geo.step;S.hover=null;S.hy=null;draw();return}}
+  if(e.pointerType==='mouse'&&!drag)hoverAt(e.clientX,e.clientY)});
+const endPt=e=>{if(drag&&!drag.moved&&e.type==='pointerup'&&e.pointerType!=='mouse')hoverAt(e.clientX,e.clientY,1);pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size)drag=null};
 svgEl.addEventListener('pointerup',endPt);svgEl.addEventListener('pointercancel',endPt);
-svgEl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!drag){S.hover=null;draw()}});
+svgEl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!drag){S.hover=null;S.hy=null;draw()}});
 svgEl.addEventListener('wheel',e=>{e.preventDefault();setVis(S._geo.VIS*(e.deltaY>0?1.15:1/1.15))},{passive:false});
 svgEl.addEventListener('dblclick',()=>{S.vis=null;S.off=null;S.moved=false;draw()});
 const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
