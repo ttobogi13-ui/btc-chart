@@ -442,12 +442,12 @@ const svgEl=$('#svg'),pts=new Map();let drag=null,pin=null;
 const setVis=v=>{const g=S._geo;if(!g)return;S.vis=Math.max(20,Math.min(g.NN,v));draw()};
 const hoverAt=x=>{const g=S._geo;if(!g)return;const r=svgEl.getBoundingClientRect();const i=g.i0+Math.floor((x-r.left-g.mL)/g.step);S.hover=Math.max(g.i0,Math.min(g.iE,i));draw()};
 svgEl.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svgEl.setPointerCapture(e.pointerId)}catch(_){}
-  if(pts.size===1)drag={x:e.clientX,off:S.off,moved:false};
+  if(pts.size===1)drag={x:e.clientX,y:e.clientY,off:S.off,moved:false};
   if(pts.size===2){const [a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,vis:S._geo.VIS};drag=null}});
 svgEl.addEventListener('pointermove',e=>{
   if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pin&&pts.size===2){const [a,b]=[...pts.values()];setVis(pin.vis*pin.d/(Math.hypot(a.x-b.x,a.y-b.y)||1));return}
-  if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>5)drag.moved=true;if(drag.moved){S.moved=true;S.off=drag.off+dx/S._geo.step;S.hover=null;draw();return}}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved){if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)){drag=null;return}if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)drag.moved=true}if(drag.moved){S.moved=true;S.off=drag.off+dx/S._geo.step;S.hover=null;draw();return}}
   if(e.pointerType==='mouse'&&!drag)hoverAt(e.clientX)});
 const endPt=e=>{if(drag&&!drag.moved&&e.type==='pointerup')hoverAt(e.clientX);pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size)drag=null};
 svgEl.addEventListener('pointerup',endPt);svgEl.addEventListener('pointercancel',endPt);
@@ -466,7 +466,7 @@ TG.forEach(([id,k])=>$('#'+id).addEventListener('click',()=>{S[k]=!S[k];togSync(
 $('#lev').addEventListener('input',e=>{S.lev=+e.target.value;$('#levVal').textContent=S.lev+'배';position()});
 $('#entry').addEventListener('input',position);$('#margin').addEventListener('input',position);$('#fx').addEventListener('input',position);
 $('#useNow').addEventListener('click',()=>{$('#entry').value=+S.A.price.toFixed(S.A.price>=1000?0:2);position()});
-const ro=new ResizeObserver(draw);ro.observe($('#fig'));
+let lastWH='';const ro=new ResizeObserver(()=>{const f=$('#fig'),k=f.clientWidth+'x'+f.clientHeight;if(k!==lastWH){lastWH=k;draw()}});ro.observe($('#fig'));
 const restore=()=>{
   if(SV.sym)S.sym=SV.sym;if(SV.tf&&TF[SV.tf])S.tf=SV.tf;if(SV.side)S.side=SV.side;if(SV.lev)S.lev=+SV.lev;
   [['#symSeg',S.sym],['#tfSeg',S.tf],['#sideSeg',S.side]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
