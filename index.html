@@ -165,7 +165,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>롱 스퀴즈와 숏 스퀴즈</h3><p>한쪽 포지션이 너무 몰린 상태에서 가격이 반대로 움직이면 청산이 줄줄이 터지며 움직임이 커지는 현상입니다. 롱 스퀴즈는 롱 쏠림, 높은 펀딩비, 늘어나는 미결제약정, 바로 아래 청산 구간이 겹칠 때 위험합니다. 숏 스퀴즈는 그 반대입니다. 점검표는 이 네 조건 중 몇 개가 맞는지로 위험을 표시합니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 30 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 31 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -211,6 +211,8 @@ async function loadOKX(){
   S.fund=fr&&fr[0]?num(fr[0].fundingRate):null;
   S.oi=oi?oi.map(r=>({t:rowTs(r),v:Array.isArray(r)?(r.length>=4?num(r[3]):num(r[1])):num(r.oiUsd??r.oi)})).filter(r=>r.t&&r.v>0).sort((a,b)=>a.t-b.t):[];
   if(S.oi.length>1){const last=S.oi[S.oi.length-1].t;S.oi=S.oi.filter(r=>(last-r.t)%TF[S.tf]===0)}
+  S.oiSrc='okx';
+  if(!S.oi.length&&OIP.has(S.tf)){try{const b=await getJ(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${S.sym}&period=${S.tf}&limit=200`);if(Array.isArray(b)&&b.length){S.oi=b.map(r=>({t:+r.timestamp,v:+r.sumOpenInterestValue}));S.oiSrc='binance'}}catch(_){}}
   S.lsSrc='okx';
   if(ls){const r=ls.slice().sort((a,b)=>rowTs(b)-rowTs(a))[0];S.ls=Array.isArray(r)?num(r[1]):num(r.longShortAccRatio??r.ratio??r.longShortRatio)}else S.ls=null;
   if(S.ls==null){try{const op=OIP.has(S.tf)?S.tf:'1d';const b=await getJ(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${S.sym}&period=${op}&limit=1`);if(b&&b.length){S.ls=+b[b.length-1].longShortRatio;S.lsSrc='binance'}}catch(_){}}
@@ -229,7 +231,7 @@ async function load(reset){
     if(S.tf==='1y')S.k=toYear(S.k);
     S.fund=+p.lastFundingRate;
     S.oi=oi.map(r=>({t:+r.timestamp,v:+r.sumOpenInterestValue}));
-    S.ls=ls.length?+ls[ls.length-1].longShortRatio:null;S.lsSrc='binance';
+    S.ls=ls.length?+ls[ls.length-1].longShortRatio:null;S.lsSrc='binance';S.oiSrc='binance';
     }
     S.live=true;
   }catch(e){sample();S.live=false}
@@ -323,7 +325,7 @@ function render(){
   const K=[
     [`가격 ${A.chL==='24시간'?'24h':'1봉'}`,fmt(price),`<em style="color:${cssv(col(A.ch24))}">${pct(A.ch24)}</em>`,'price'],
     ['펀딩비',S.fund==null?'–':(S.fund*100).toFixed(4)+'%','',''],
-    ['OI 6봉',A.oiCh==null?'–':pct(A.oiCh,1),'',''],
+    ['미결제약정',A.oiCh==null?'–':pct(A.oiCh,1),`<em style="color:var(--mute)">${A.oiCh==null?(OIP.has(S.tf)?'데이터 없음':'이 봉 미제공'):'6봉 변화'+(S.ex==='okx'&&S.oiSrc==='binance'?' · BN':'')}</em>`,''],
     [S.ex==='okx'&&S.lsSrc==='binance'?'롱·숏 (BN)':'롱 · 숏',S.ls==null?'–':`<b style="color:var(--up)">${lsP(S.ls)[0]}%</b><b style="color:var(--mute);font-weight:400">·</b><b style="color:var(--dn)">${lsP(S.ls)[1]}%</b>`,'','ls'],
     ['거래량',A.vr.toFixed(2)+'배','','']
   ];
@@ -357,7 +359,7 @@ function signals(){
      else if(ls!=null&&(lg?ls>1.5:ls<1)){sc+=.5;hit.push(lg?`롱 우세(${lsP(ls)[0]}%)`:`숏 우세(${lsP(ls)[1]}%)`)}
      if(f!=null&&(lg?f>0.03:f<-0.005)){sc++;hit.push(`펀딩비 ${lg?'과열':'마이너스'}(${f.toFixed(4)}%)`)}
      else if(f!=null&&(lg?f>0.015:f<0.005)){sc+=.5;hit.push(`펀딩비 ${lg?'높음':'낮음'}(${f.toFixed(4)}%)`)}
-     if(oi!=null&&oi>4){sc++;hit.push(`레버리지 증가(OI ${pct(oi,1)})`)}
+     if(oi!=null&&oi>4){sc++;hit.push(`레버리지 증가(미결제약정 ${pct(oi,1)})`)}
      const dist=lg?dd:du;if(dist!=null&&dist<3){sc++;hit.push(`${lg?'아래':'위'} 청산 구간 ${lg?'−':'+'}${dist.toFixed(1)}%`)}
      return {sc,hit}};
    const lq=sq('long'),sq2=sq('short');
@@ -470,7 +472,7 @@ function draw(){
   o+=`<text x="${mL+4}" y="${vT+12}" style="fill:var(--ink)">거래량</text>`;
   if(S.oiOn){
   const oi=S.oi.filter(r=>r.t>=K[i0].t&&r.t<=K[N-1].t);
-  o+=`<text x="${mL+4}" y="${oT+12}" style="fill:var(--ink)">미결제약정</text>`;
+  o+=`<text x="${mL+4}" y="${oT+12}" style="fill:var(--ink)">미결제약정${S.ex==='okx'&&S.oiSrc==='binance'?' (바이낸스)':''}</text>`;
   if(oi.length>2){
     const omin=Math.min(...oi.map(r=>r.v)),omax=Math.max(...oi.map(r=>r.v)),ms=TF[S.tf];
     const ox=t=>x(i0+Math.round((t-K[i0].t)/ms)),oy=v=>oT+oH-(v-omin)/(omax-omin||1)*(oH-16);
