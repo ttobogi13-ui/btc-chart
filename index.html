@@ -165,7 +165,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>롱 스퀴즈와 숏 스퀴즈</h3><p>한쪽 포지션이 너무 몰린 상태에서 가격이 반대로 움직이면 청산이 줄줄이 터지며 움직임이 커지는 현상입니다. 롱 스퀴즈는 롱 쏠림, 높은 펀딩비, 늘어나는 미결제약정, 바로 아래 청산 구간이 겹칠 때 위험합니다. 숏 스퀴즈는 그 반대입니다. 점검표는 이 네 조건 중 몇 개가 맞는지로 위험을 표시합니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 29 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 30 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -211,7 +211,9 @@ async function loadOKX(){
   S.fund=fr&&fr[0]?num(fr[0].fundingRate):null;
   S.oi=oi?oi.map(r=>({t:rowTs(r),v:Array.isArray(r)?(r.length>=4?num(r[3]):num(r[1])):num(r.oiUsd??r.oi)})).filter(r=>r.t&&r.v>0).sort((a,b)=>a.t-b.t):[];
   if(S.oi.length>1){const last=S.oi[S.oi.length-1].t;S.oi=S.oi.filter(r=>(last-r.t)%TF[S.tf]===0)}
+  S.lsSrc='okx';
   if(ls){const r=ls.slice().sort((a,b)=>rowTs(b)-rowTs(a))[0];S.ls=Array.isArray(r)?num(r[1]):num(r.longShortAccRatio??r.ratio??r.longShortRatio)}else S.ls=null;
+  if(S.ls==null){try{const op=OIP.has(S.tf)?S.tf:'1d';const b=await getJ(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${S.sym}&period=${op}&limit=1`);if(b&&b.length){S.ls=+b[b.length-1].longShortRatio;S.lsSrc='binance'}}catch(_){}}
 }
 async function load(reset){
   $('#status').textContent='불러오는 중…';
@@ -227,7 +229,7 @@ async function load(reset){
     if(S.tf==='1y')S.k=toYear(S.k);
     S.fund=+p.lastFundingRate;
     S.oi=oi.map(r=>({t:+r.timestamp,v:+r.sumOpenInterestValue}));
-    S.ls=ls.length?+ls[ls.length-1].longShortRatio:null;
+    S.ls=ls.length?+ls[ls.length-1].longShortRatio:null;S.lsSrc='binance';
     }
     S.live=true;
   }catch(e){sample();S.live=false}
@@ -322,7 +324,7 @@ function render(){
     [`가격 ${A.chL==='24시간'?'24h':'1봉'}`,fmt(price),`<em style="color:${cssv(col(A.ch24))}">${pct(A.ch24)}</em>`,'price'],
     ['펀딩비',S.fund==null?'–':(S.fund*100).toFixed(4)+'%','',''],
     ['OI 6봉',A.oiCh==null?'–':pct(A.oiCh,1),'',''],
-    ['롱 · 숏',S.ls==null?'–':`<b style="color:var(--up)">${lsP(S.ls)[0]}%</b><b style="color:var(--mute);font-weight:400">·</b><b style="color:var(--dn)">${lsP(S.ls)[1]}%</b>`,'','ls'],
+    [S.ex==='okx'&&S.lsSrc==='binance'?'롱·숏 (BN)':'롱 · 숏',S.ls==null?'–':`<b style="color:var(--up)">${lsP(S.ls)[0]}%</b><b style="color:var(--mute);font-weight:400">·</b><b style="color:var(--dn)">${lsP(S.ls)[1]}%</b>`,'','ls'],
     ['거래량',A.vr.toFixed(2)+'배','','']
   ];
   $('#kpis').innerHTML=K.map(([l,v,x,c])=>`<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong>${x}</div>`).join('');
@@ -346,7 +348,7 @@ function signals(){
   if(r&&s){const dr=(r.p/p-1)*100,ds=(1-s.p/p)*100;L.push(Math.min(dr,ds)<1?['warn','주요 가격대 근접',`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(s.p)} (−${ds.toFixed(1)}%)`]:['ok','지지·저항 여유',`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(s.p)} (−${ds.toFixed(1)}%)`])}
   if(S.fund!=null){const f=S.fund*100;L.push(f>0.03?['bad','펀딩비 과열',`${f.toFixed(4)}%. 롱이 몰려 롱 청산 위험이 큽니다`]:f<-0.01?['warn','숏 쏠림',`${f.toFixed(4)}%. 급등(숏 스퀴즈) 가능성`]:['ok','펀딩비 정상',`${f.toFixed(4)}% (기준 0.01%)`])}
   if(A.oiCh!=null)L.push(A.oiCh>8?['bad','레버리지 급증',`미결제약정 ${pct(A.oiCh,1)}. 큰 청산이 연쇄로 나올 수 있습니다`]:A.oiCh>4?['warn','레버리지 증가',`미결제약정 ${pct(A.oiCh,1)}`]:['ok','레버리지 안정',`미결제약정 ${pct(A.oiCh,1)}`]);
-  if(S.ls!=null){const [lp,sp]=lsP(S.ls),t=`롱 ${lp}% · 숏 ${sp}% (계정 수 기준)`;L.push(S.ls>2?['warn','개인 롱 쏠림',`${t}. 반대로 움직일 때가 많습니다`]:S.ls<0.7?['warn','개인 숏 쏠림',`${t}. 급등(숏 스퀴즈) 주의`]:['ok','포지션 균형',t])}
+  if(S.ls!=null){const [lp,sp]=lsP(S.ls),t=`롱 ${lp}% · 숏 ${sp}% (계정 수 기준${S.ex==='okx'&&S.lsSrc==='binance'?', 바이낸스 값':''})`;L.push(S.ls>2?['warn','개인 롱 쏠림',`${t}. 반대로 움직일 때가 많습니다`]:S.ls<0.7?['warn','개인 숏 쏠림',`${t}. 급등(숏 스퀴즈) 주의`]:['ok','포지션 균형',t])}
   {const n=N_(A),u=A.bbU[n],l=A.bbL[n],pb=(p-l)/(u-l||1);
    L.push(p>u?['warn','볼린저 상단 돌파',`상단 ${fmt(u)} 위. 단기 과열이라 추격 롱은 위험합니다`]:p<l?['warn','볼린저 하단 이탈',`하단 ${fmt(l)} 아래. 투매 구간이라 추격 숏은 위험합니다`]:A.bbSq?['warn','밴드 수축',`변동폭이 최근 최저 수준입니다. 곧 한쪽으로 크게 움직일 수 있습니다`]:['ok','볼린저 밴드 안',`밴드 안 ${Math.round(pb*100)}% 위치 (하단 ${fmt(l)} / 상단 ${fmt(u)})`])}
   {const f=S.fund==null?null:S.fund*100,ls=S.ls,oi=A.oiCh,dd=A.liqDn?(1-A.liqDn.p/p)*100:null,du=A.liqUp?(A.liqUp.p/p-1)*100:null;
