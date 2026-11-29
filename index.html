@@ -158,9 +158,15 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3><span class="sw" style="background:var(--liq)"></span>청산 밀집 추정</h3><p>최근 거래량과 10·25·50·100배 가정으로 계산한 추정치입니다. 이미 가격이 지나간 청산 구간은 지웁니다. 실제 포지션 정보가 아닙니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 16 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 17 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
+<script>
+(function(){var ua=navigator.userAgent,u=location.href;
+  if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
+  if(/Android/i.test(ua)&&/(NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\))/i.test(ua)&&location.protocol==='https:'){location.href='intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
+})();
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -488,7 +494,8 @@ if(standalone)$('#install').hidden=true;
 $('#install').addEventListener('click',async()=>{
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;return}
   const h=$('#installHelp'),ua=navigator.userAgent;
-  const steps=/SamsungBrowser/.test(ua)?['아래쪽 메뉴(≡)를 누릅니다.','<b>현재 페이지 추가</b> → <b>홈 화면</b>을 누릅니다.','또는 주소창 오른쪽에 <b>↓ 모양 아이콘</b>이 있으면 누르고 <b>설치</b>를 누릅니다.']
+  const steps=/KAKAOTALK/i.test(ua)?['카카오톡 안에서는 설치가 안 됩니다.','오른쪽 위(또는 아래) <b>⋮</b> 메뉴 → <b>다른 브라우저로 열기</b>를 누릅니다.','크롬에서 열리면 다시 <b>앱 설치</b>를 누르세요.']
+    :/SamsungBrowser/.test(ua)?['아래쪽 메뉴(≡)를 누릅니다.','<b>현재 페이지 추가</b> → <b>홈 화면</b>을 누릅니다.','또는 주소창 오른쪽에 <b>↓ 모양 아이콘</b>이 있으면 누르고 <b>설치</b>를 누릅니다.']
     :/iPhone|iPad/.test(ua)?['사파리 아래쪽 <b>공유 버튼</b>을 누릅니다.','<b>홈 화면에 추가</b>를 누릅니다.']
     :/Chrome/.test(ua)?['오른쪽 위 <b>⋮</b> 메뉴를 누릅니다.','<b>앱 설치</b>가 있으면 누르고 <b>설치</b>를 누릅니다.','없으면 <b>홈 화면에 추가</b> → <b>설치</b>를 고릅니다. (바로가기 만들기가 아니라 <b>설치</b>)']
     :['브라우저 메뉴에서 <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누릅니다.','크롬이나 삼성 인터넷에서 열면 더 확실하게 설치됩니다.'];
