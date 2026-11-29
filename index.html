@@ -165,7 +165,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>롱 스퀴즈와 숏 스퀴즈</h3><p>한쪽 포지션이 너무 몰린 상태에서 가격이 반대로 움직이면 청산이 줄줄이 터지며 움직임이 커지는 현상입니다. 롱 스퀴즈는 롱 쏠림, 높은 펀딩비, 늘어나는 미결제약정, 바로 아래 청산 구간이 겹칠 때 위험합니다. 숏 스퀴즈는 그 반대입니다. 점검표는 이 네 조건 중 몇 개가 맞는지로 위험을 표시합니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 28 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 29 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -200,13 +200,18 @@ async function loadOKX(){
   if(rows.length>=300&&S.tf!=='1y'){try{const more=await getJ(`${O}/market/history-candles?instId=${inst}&bar=${OKB[S.tf]}&after=${rows[rows.length-1][0]}&limit=100`);if(more&&Array.isArray(more.data))rows=rows.concat(more.data)}catch(_){}}
   S.k=rows.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[6]})).sort((a,b)=>a.t-b.t);
   if(S.tf==='1y')S.k=toYear(S.k);
+  const first=async urls=>{for(const u of urls){try{const r=await getJ(u);if(r&&Array.isArray(r.data)&&r.data.length)return r.data}catch(_){}}return null};
+  const num=v=>{const n=+v;return isFinite(n)?n:null};
+  const rowTs=r=>Array.isArray(r)?+r[0]:+(r.ts??r.timestamp??0);
+  const lsP3=S.tf==='5m'?'5m':TF[S.tf]>=864e5?'1D':'1H',oiP3=S.tf==='5m'?'5m':S.tf==='1d'?'1D':'1H';
   const [fr,oi,ls]=await Promise.all([
-    getJ(`${O}/public/funding-rate?instId=${inst}`).catch(()=>null),
-    OKOI[S.tf]?getJ(`${O}/rubik/stat/contracts/open-interest-history?instId=${inst}&period=${OKOI[S.tf]}&limit=100`).catch(()=>null):null,
-    getJ(`${O}/rubik/stat/contracts/long-short-account-ratio?ccy=${coin}&period=${S.tf==='5m'?'5m':TF[S.tf]>=864e5?'1D':'1H'}`).catch(()=>null)]);
-  S.fund=fr&&fr.data&&fr.data[0]?+fr.data[0].fundingRate:null;
-  S.oi=oi&&Array.isArray(oi.data)?oi.data.map(r=>({t:+r[0],v:+(r[3]??r[1])})).filter(r=>r.v>0).sort((a,b)=>a.t-b.t):[];
-  S.ls=ls&&Array.isArray(ls.data)&&ls.data.length?+(ls.data.slice().sort((a,b)=>b[0]-a[0])[0][1]):null;
+    first([`${O}/public/funding-rate?instId=${inst}`]),
+    OKOI[S.tf]?first([`${O}/rubik/stat/contracts/open-interest-history?instId=${inst}&period=${OKOI[S.tf]}&limit=100`,`${O}/rubik/stat/contracts/open-interest-volume?ccy=${coin}&period=${oiP3}`]):null,
+    first([`${O}/rubik/stat/contracts/long-short-account-ratio-contract?instId=${inst}&period=${OKOI[S.tf]||lsP3}&limit=5`,`${O}/rubik/stat/contracts/long-short-account-ratio?ccy=${coin}&period=${lsP3}`,`${O}/rubik/stat/contracts/long-short-account-ratio-contract-top-trader?instId=${inst}&period=${OKOI[S.tf]||lsP3}&limit=5`])]);
+  S.fund=fr&&fr[0]?num(fr[0].fundingRate):null;
+  S.oi=oi?oi.map(r=>({t:rowTs(r),v:Array.isArray(r)?(r.length>=4?num(r[3]):num(r[1])):num(r.oiUsd??r.oi)})).filter(r=>r.t&&r.v>0).sort((a,b)=>a.t-b.t):[];
+  if(S.oi.length>1){const last=S.oi[S.oi.length-1].t;S.oi=S.oi.filter(r=>(last-r.t)%TF[S.tf]===0)}
+  if(ls){const r=ls.slice().sort((a,b)=>rowTs(b)-rowTs(a))[0];S.ls=Array.isArray(r)?num(r[1]):num(r.longShortAccRatio??r.ratio??r.longShortRatio)}else S.ls=null;
 }
 async function load(reset){
   $('#status').textContent='불러오는 중…';
