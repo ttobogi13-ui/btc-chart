@@ -1,1 +1,17 @@
-{"name":"레버리지 진입 점검판","short_name":"진입점검","start_url":"./","display":"standalone","background_color":"#ffffff","theme_color":"#101418","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "./",
+  "name": "레버리지 진입 점검판",
+  "short_name": "진입점검",
+  "description": "추세·지지저항·청산 밀집·보조지표로 레버리지 진입 전 위험을 점검합니다.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0e11",
+  "theme_color": "#0b0e11",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
