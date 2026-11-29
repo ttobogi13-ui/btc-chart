@@ -48,6 +48,8 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .kpi span{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi strong{font-size:clamp(13px,1.6vw,17px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpi.price strong{color:var(--hiInk);background:var(--hi);padding:0 4px;margin-left:-4px;border-radius:3px}
+.kpi.ls strong{font-size:clamp(12px,1.4vw,16px);letter-spacing:-.02em}
+.kpi.ls b{font-weight:700}
 .kpi em{display:block;font-style:normal;font-size:11px;white-space:nowrap}
 .main{display:grid;gap:20px;margin-top:20px}
 @media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 340px}.main>section{display:flex;flex-direction:column}}
@@ -158,7 +160,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3><span class="sw" style="background:var(--liq)"></span>청산 밀집 추정</h3><p>최근 거래량과 10·25·50·100배 가정으로 계산한 추정치입니다. 이미 가격이 지나간 청산 구간은 지웁니다. 실제 포지션 정보가 아닙니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 20 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 21 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -289,7 +291,7 @@ function render(){
     [`가격 ${A.chL==='24시간'?'24h':'1봉'}`,fmt(price),`<em style="color:${cssv(col(A.ch24))}">${pct(A.ch24)}</em>`,'price'],
     ['펀딩비',S.fund==null?'–':(S.fund*100).toFixed(4)+'%','',''],
     ['OI 6봉',A.oiCh==null?'–':pct(A.oiCh,1),'',''],
-    ['롱/숏',S.ls==null?'–':S.ls.toFixed(2),'',''],
+    ['롱 · 숏',S.ls==null?'–':`<b style="color:var(--up)">${lsP(S.ls)[0]}%</b><b style="color:var(--mute);font-weight:400">·</b><b style="color:var(--dn)">${lsP(S.ls)[1]}%</b>`,'','ls'],
     ['거래량',A.vr.toFixed(2)+'배','','']
   ];
   $('#kpis').innerHTML=K.map(([l,v,x,c])=>`<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong>${x}</div>`).join('');
@@ -297,6 +299,7 @@ function render(){
 }
 
 const N_=A=>A.bbU.length-1;
+const lsP=r=>{const l=Math.round(r/(r+1)*100);return [l,100-l]};
 function signals(){
   const A=S.A,p=A.price,L=[];
   const tr=A.trend==='상승'?['ok','상승 추세',`종가가 EMA 50·200 위, EMA 50 기울기 ${pct(A.s50*100)}`]:A.trend==='하락'?['bad','하락 추세','종가가 EMA 50·200 아래. 롱은 역추세 매매가 됩니다']:['warn','횡보 구간','이동평균선이 엉켜 방향성이 약합니다. 배율을 낮추세요'];
@@ -312,7 +315,7 @@ function signals(){
   if(r&&s){const dr=(r.p/p-1)*100,ds=(1-s.p/p)*100;L.push(Math.min(dr,ds)<1?['warn','주요 가격대 근접',`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(s.p)} (−${ds.toFixed(1)}%)`]:['ok','지지·저항 여유',`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(s.p)} (−${ds.toFixed(1)}%)`])}
   if(S.fund!=null){const f=S.fund*100;L.push(f>0.03?['bad','펀딩비 과열',`${f.toFixed(4)}%. 롱이 몰려 롱 청산 위험이 큽니다`]:f<-0.01?['warn','숏 쏠림',`${f.toFixed(4)}%. 급등(숏 스퀴즈) 가능성`]:['ok','펀딩비 정상',`${f.toFixed(4)}% (기준 0.01%)`])}
   if(A.oiCh!=null)L.push(A.oiCh>8?['bad','레버리지 급증',`미결제약정 ${pct(A.oiCh,1)}. 큰 청산이 연쇄로 나올 수 있습니다`]:A.oiCh>4?['warn','레버리지 증가',`미결제약정 ${pct(A.oiCh,1)}`]:['ok','레버리지 안정',`미결제약정 ${pct(A.oiCh,1)}`]);
-  if(S.ls!=null)L.push(S.ls>2?['warn','개인 롱 쏠림',`롱/숏 ${S.ls.toFixed(2)}. 반대로 움직일 때가 많습니다`]:S.ls<0.7?['warn','개인 숏 쏠림',`롱/숏 ${S.ls.toFixed(2)}`]:['ok','포지션 균형',`롱/숏 ${S.ls.toFixed(2)}`]);
+  if(S.ls!=null){const [lp,sp]=lsP(S.ls),t=`롱 ${lp}% · 숏 ${sp}% (계정 수 기준)`;L.push(S.ls>2?['warn','개인 롱 쏠림',`${t}. 반대로 움직일 때가 많습니다`]:S.ls<0.7?['warn','개인 숏 쏠림',`${t}. 급등(숏 스퀴즈) 주의`]:['ok','포지션 균형',t])}
   {const n=N_(A),u=A.bbU[n],l=A.bbL[n],pb=(p-l)/(u-l||1);
    L.push(p>u?['warn','볼린저 상단 돌파',`상단 ${fmt(u)} 위. 단기 과열이라 추격 롱은 위험합니다`]:p<l?['warn','볼린저 하단 이탈',`하단 ${fmt(l)} 아래. 투매 구간이라 추격 숏은 위험합니다`]:A.bbSq?['warn','밴드 수축',`변동폭이 최근 최저 수준입니다. 곧 한쪽으로 크게 움직일 수 있습니다`]:['ok','볼린저 밴드 안',`밴드 안 ${Math.round(pb*100)}% 위치 (하단 ${fmt(l)} / 상단 ${fmt(u)})`])}
   const u=A.liqUp,d=A.liqDn;
