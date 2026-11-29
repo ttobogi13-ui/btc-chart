@@ -353,7 +353,7 @@ function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return (f<
 function draw(){
   const A=S.A;if(!A)return;
   const svg=$('#svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const K=S.k,NN=K.length,defV=W<560?90:180,VIS=Math.max(20,Math.min(NN,Math.round(S.vis||defV)));S.off=Math.max(0,Math.min(Math.round(S.off||0),NN-VIS));const N=NN-S.off,i0=N-VIS;
+  const K=S.k,NN=K.length,defV=W<560?90:180,VIS=Math.max(20,Math.min(NN,Math.round(S.vis||defV)));S.off=Math.max(-Math.round(VIS*0.5),Math.min(Math.round(S.off??-VIS*0.15),NN-VIS));const Nv=NN-S.off,i0=Nv-VIS,N=Math.min(Nv,NN);
   const mR=W<560?54:66,mL=4,pT=6,plotW=W-mL-mR;
   const xP=(S.macd?1:0)+(S.srsi?1:0),PH=96,avail=H-22-pT-20-xP*(PH+10);
   const pH=Math.round(avail*0.7),vT=pT+pH+10,vH=Math.round(avail*0.13),oT=vT+vH+10,oH=avail-pH-vH;
@@ -417,14 +417,14 @@ function draw(){
     const n=N-1;o+=`<text x="${mL+4}" y="${sT+12}" style="fill:var(--ink)">StochRSI(14,14,3,3) <tspan style="fill:var(--sk)">${A.sK[n].toFixed(2)}</tspan> <tspan style="fill:var(--sd)">${A.sD[n].toFixed(2)}</tspan></text>`}
   // dates
   const every=Math.ceil(VIS/(W<560?4:7));
-  for(let i=i0+Math.ceil(every/2);i<N;i+=every){const d=new Date(K[i].t);o+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${dl(K[i].t)}</text>`}
+  for(let i=i0+Math.ceil(every/2);i<Nv-2;i+=every){const tt=i<NN?K[i].t:K[NN-1].t+(i-NN+1)*TF[S.tf];o+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${dl(tt)}</text>`}
   // hover
   const hi_=S.hover!=null&&S.hover>=i0?S.hover:N-1;
   if(S.hover!=null&&S.hover>=i0)o+=`<line x1="${x(hi_)}" x2="${x(hi_)}" y1="${pT}" y2="${H-22}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
   svg.innerHTML=o;
   const k=K[hi_],d=new Date(k.t);
   $('#ohlc').textContent=`${dl(k.t)}   시 ${fmt(k.o)}  고 ${fmt(k.h)}  저 ${fmt(k.l)}  종 ${fmt(k.c)}  거래량 ${fmt(k.v,0)}`;
-  S._geo={i0,iE:N-1,step,mL,VIS,NN};$('#zReset').setAttribute('aria-pressed',S.off>0||!!S.vis);
+  S._geo={i0,iE:N-1,step,mL,VIS,NN};$('#zReset').setAttribute('aria-pressed',!!(S.moved||S.vis));
 }
 
 const svgEl=$('#svg'),pts=new Map();let drag=null,pin=null;
@@ -436,16 +436,16 @@ svgEl.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.cl
 svgEl.addEventListener('pointermove',e=>{
   if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pin&&pts.size===2){const [a,b]=[...pts.values()];setVis(pin.vis*pin.d/(Math.hypot(a.x-b.x,a.y-b.y)||1));return}
-  if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>5)drag.moved=true;if(drag.moved){S.off=drag.off+dx/S._geo.step;S.hover=null;draw();return}}
+  if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>5)drag.moved=true;if(drag.moved){S.moved=true;S.off=drag.off+dx/S._geo.step;S.hover=null;draw();return}}
   if(e.pointerType==='mouse'&&!drag)hoverAt(e.clientX)});
 const endPt=e=>{if(drag&&!drag.moved&&e.type==='pointerup')hoverAt(e.clientX);pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size)drag=null};
 svgEl.addEventListener('pointerup',endPt);svgEl.addEventListener('pointercancel',endPt);
 svgEl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!drag){S.hover=null;draw()}});
 svgEl.addEventListener('wheel',e=>{e.preventDefault();setVis(S._geo.VIS*(e.deltaY>0?1.15:1/1.15))},{passive:false});
-svgEl.addEventListener('dblclick',()=>{S.vis=null;S.off=0;draw()});
+svgEl.addEventListener('dblclick',()=>{S.vis=null;S.off=null;S.moved=false;draw()});
 $('#zIn').addEventListener('click',()=>setVis(S._geo.VIS/1.4));
 $('#zOut').addEventListener('click',()=>setVis(S._geo.VIS*1.4));
-$('#zReset').addEventListener('click',()=>{S.vis=null;S.off=0;S.hover=null;draw()});
+$('#zReset').addEventListener('click',()=>{S.vis=null;S.off=null;S.moved=false;S.hover=null;draw()});
 const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
 seg('#symSeg','sym',()=>load(true));seg('#tfSeg','tf',()=>{save();load(false)});seg('#sideSeg','side',position);
 $('#refresh').addEventListener('click',()=>load(false));
