@@ -108,9 +108,10 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div class="ctrls">
       <div class="seg" id="symSeg"><button data-v="BTCUSDT" aria-pressed="true">BTC</button><button data-v="ETHUSDT" aria-pressed="false">ETH</button></div>
       <button class="btn" id="refresh">새로고침</button>
-      <button class="btn" id="install" hidden style="background:var(--hi);color:var(--hiInk);border-color:var(--hi);font-weight:700">앱 설치</button>
+      <button class="btn" id="install" style="background:var(--hi);color:var(--hiInk);border-color:var(--hi);font-weight:700">앱 설치</button>
     </div>
   </div>
+  <div id="installHelp" hidden style="margin-top:10px;background:var(--panel);border:1px solid var(--hi);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.6"></div>
   <div class="kpis" id="kpis"></div>
 
   <div class="main">
@@ -157,7 +158,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3><span class="sw" style="background:var(--liq)"></span>청산 밀집 추정</h3><p>최근 거래량과 10·25·50·100배 가정으로 계산한 추정치입니다. 이미 가격이 지나간 청산 구간은 지웁니다. 실제 포지션 정보가 아닙니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 15 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 16 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -482,8 +483,18 @@ load(restore());
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#install').hidden=false});
-$('#install').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;$('#install').hidden=true});
-addEventListener('appinstalled',()=>{$('#install').hidden=true});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone)$('#install').hidden=true;
+$('#install').addEventListener('click',async()=>{
+  if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;return}
+  const h=$('#installHelp'),ua=navigator.userAgent;
+  const steps=/SamsungBrowser/.test(ua)?['아래쪽 메뉴(≡)를 누릅니다.','<b>현재 페이지 추가</b> → <b>홈 화면</b>을 누릅니다.','또는 주소창 오른쪽에 <b>↓ 모양 아이콘</b>이 있으면 누르고 <b>설치</b>를 누릅니다.']
+    :/iPhone|iPad/.test(ua)?['사파리 아래쪽 <b>공유 버튼</b>을 누릅니다.','<b>홈 화면에 추가</b>를 누릅니다.']
+    :/Chrome/.test(ua)?['오른쪽 위 <b>⋮</b> 메뉴를 누릅니다.','<b>앱 설치</b>가 있으면 누르고 <b>설치</b>를 누릅니다.','없으면 <b>홈 화면에 추가</b> → <b>설치</b>를 고릅니다. (바로가기 만들기가 아니라 <b>설치</b>)']
+    :['브라우저 메뉴에서 <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누릅니다.','크롬이나 삼성 인터넷에서 열면 더 확실하게 설치됩니다.'];
+  h.innerHTML='<b>앱으로 설치하기</b><ol style="margin:6px 0 4px;padding-left:20px">'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><span style="color:var(--mute);font-size:12px">설치 후에는 홈 화면의 "진입점검" 아이콘으로 여세요. 주소창 없이 열립니다. 예전에 만든 바로가기는 지워 주세요.</span>';
+  h.hidden=!h.hidden});
+addEventListener('appinstalled',()=>{$('#install').hidden=true;$('#installHelp').hidden=true});
 setTimeout(()=>{const b=$('#tfSeg button[aria-pressed=true]');if(b)b.scrollIntoView({block:'nearest',inline:'center'})},50);
 const auto=setInterval(()=>{if(!document.hidden)load(false)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.at&&Date.now()-S.at>30000)load(false)});
