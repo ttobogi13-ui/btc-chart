@@ -36,6 +36,7 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.12;letter-spacing:-.02em;margi
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}
 .btn{border:1px solid var(--line);border-radius:8px}
 .chips{overflow-x:auto;max-width:100%;scrollbar-width:none}
+.tfbar{margin-bottom:8px;flex:none;align-self:flex-start;max-width:100%}
 .chips button{white-space:nowrap;padding:9px 11px;flex:none}
 .unit{font-size:13px;color:var(--mute)}
 .res .sub{display:block;text-align:right;font-weight:400;font-size:12px;color:var(--mute)}
@@ -105,7 +106,6 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     </div>
     <div class="ctrls">
       <div class="seg" id="symSeg"><button data-v="BTCUSDT" aria-pressed="true">BTC</button><button data-v="ETHUSDT" aria-pressed="false">ETH</button></div>
-      <div class="seg chips" id="tfSeg"><button data-v="5m" aria-pressed="false">5분</button><button data-v="15m" aria-pressed="false">15분</button><button data-v="1h" aria-pressed="false">1시간</button><button data-v="2h" aria-pressed="false">2시간</button><button data-v="4h" aria-pressed="true">4시간</button><button data-v="1d" aria-pressed="false">일봉</button><button data-v="3d" aria-pressed="false">3일봉</button><button data-v="1w" aria-pressed="false">주봉</button><button data-v="1M" aria-pressed="false">월봉</button><button data-v="1y" aria-pressed="false">연봉</button></div>
       <button class="btn" id="refresh">새로고침</button>
     </div>
   </div>
@@ -113,6 +113,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
 
   <div class="main">
     <section class="card chartcard" id="chartcard">
+      <div class="seg chips tfbar" id="tfSeg"><button data-v="5m" aria-pressed="false">5분</button><button data-v="15m" aria-pressed="false">15분</button><button data-v="1h" aria-pressed="false">1시간</button><button data-v="2h" aria-pressed="false">2시간</button><button data-v="4h" aria-pressed="true">4시간</button><button data-v="1d" aria-pressed="false">일봉</button><button data-v="3d" aria-pressed="false">3일봉</button><button data-v="1w" aria-pressed="false">주봉</button><button data-v="1M" aria-pressed="false">월봉</button><button data-v="1y" aria-pressed="false">연봉</button></div>
       <div class="tools"><button class="tog" id="bbTog" aria-pressed="false">볼린저밴드</button><button class="tog" id="haTog" aria-pressed="false">하이킨아시</button><button class="tog" id="stTog" aria-pressed="false">슈퍼트렌드</button><button class="tog" id="macdTog" aria-pressed="false">MACD</button><button class="tog" id="srsiTog" aria-pressed="false">스토캐스틱 RSI</button><button class="tog" id="rsiTog" aria-pressed="false">RSI</button><button class="tog" id="oiTog" aria-pressed="false">미결제약정</button><span class="zoom"><button class="tog" id="zOut" aria-label="축소">−</button><button class="tog" id="zIn" aria-label="확대">+</button><button class="tog" id="zReset">최신</button></span></div>
       <div class="legend">
         <span><i style="background:var(--e20)"></i>EMA 20</span>
