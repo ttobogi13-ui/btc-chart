@@ -20,7 +20,7 @@
    COLOUR exchange-terminal dark: near-black ground, green up / red down, yellow/magenta/blue MAs, cream Bollinger
    TYPE IBM Plex Sans KR 700 + 400
    LAYOUT laptop: title+KPIs across, chart left / checklist right; phone: title, KPIs, chart, checklist */
-:root{color-scheme:dark;--bg:#0b0e11;--ink:#eaecef;--mute:#848e9c;--line:#2b3139;--panel:#161a1e;--up:#2ebd85;--dn:#f6465d;--res:#f6465d;--sup:#2ebd85;--liq:#a77bff;--hi:#f0b90b;--hiInk:#0b0e11;--e20:#f0b90b;--e50:#e040fb;--e200:#3d7bff;--ok:#2ebd85;--warn:#f0a030;--bad:#f6465d;--bb:#e8e1c8;--macd:#f0b90b;--msig:#ff5c9a;--sk:#f5a623;--sd:#ff5c9a}
+:root{color-scheme:dark;--bg:#0b0e11;--ink:#eaecef;--mute:#848e9c;--line:#2b3139;--panel:#161a1e;--up:#2ebd85;--dn:#f6465d;--res:#f6465d;--sup:#2ebd85;--liq:#a77bff;--hi:#f0b90b;--hiInk:#0b0e11;--e20:#f0b90b;--e50:#e040fb;--e200:#3d7bff;--ok:#2ebd85;--warn:#f0a030;--bad:#f6465d;--bb:#ffffff;--macd:#f0b90b;--msig:#ff5c9a;--sk:#f5a623;--sd:#ff5c9a}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -51,7 +51,11 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.12;letter-spacing:-.02em;margi
 @media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 340px}.main>section{display:flex;flex-direction:column}.main>section .fig{flex:1;min-height:calc(520px + var(--xp,0px));height:auto}}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-bottom:8px;font-variant-numeric:tabular-nums}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.zoom{display:flex;gap:6px;margin-left:auto;align-items:center}
+.zoom .tog{min-width:40px;font-size:16px;padding:6px 10px}
+.zhint{font-size:12px;color:var(--mute);margin:0 0 4px}
+.fig svg{cursor:grab}
 .tog{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}
 .tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hanote{font-size:12px;color:var(--mute);margin:0 0 4px}
@@ -106,7 +110,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
 
   <div class="main">
     <section class="card">
-      <div class="tools"><button class="tog" id="bbTog" aria-pressed="false">볼린저밴드</button><button class="tog" id="haTog" aria-pressed="false">하이킨아시</button><button class="tog" id="stTog" aria-pressed="false">슈퍼트렌드</button><button class="tog" id="macdTog" aria-pressed="false">MACD</button><button class="tog" id="srsiTog" aria-pressed="false">스토캐스틱 RSI</button></div>
+      <div class="tools"><button class="tog" id="bbTog" aria-pressed="false">볼린저밴드</button><button class="tog" id="haTog" aria-pressed="false">하이킨아시</button><button class="tog" id="stTog" aria-pressed="false">슈퍼트렌드</button><button class="tog" id="macdTog" aria-pressed="false">MACD</button><button class="tog" id="srsiTog" aria-pressed="false">스토캐스틱 RSI</button><span class="zoom"><button class="tog" id="zOut" aria-label="축소">−</button><button class="tog" id="zIn" aria-label="확대">+</button><button class="tog" id="zReset">최신</button></span></div>
       <div class="legend">
         <span><i style="background:var(--e20)"></i>EMA 20</span>
         <span><i style="background:var(--e50)"></i>EMA 50</span>
@@ -117,6 +121,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
         <span id="bbLeg" hidden><i style="background:var(--bb)"></i>볼린저밴드 (20, 2)</span>
       </div>
       <div class="ohlc" id="ohlc"></div>
+      <p class="zhint" id="zhint">두 손가락으로 벌리거나 오므려 확대·축소, 옆으로 밀어 지난 봉 보기. PC는 마우스 휠과 드래그.</p>
       <p class="hanote" id="haNote" hidden>하이킨아시는 봉 모양만 바꿉니다. 위 숫자와 모든 분석은 실제 가격 기준입니다.</p>
       <div class="fig" id="fig"><svg id="svg"></svg></div>
     </section>
@@ -229,9 +234,9 @@ function analyze(){
   const res=cl.filter(g=>g.p>price*1.002).sort((a,b)=>a.p-b.p).slice(0,3);
   const sup=cl.filter(g=>g.p<price*0.998).sort((a,b)=>b.p-a.p).slice(0,3);
   // liquidation estimate
-  const VIS=Math.min(180,N),vk=K.slice(N-VIS);
+  const VIS=Math.min(180,N),vk=K;
   let lo=Math.min(...vk.map(x=>x.l)),hi=Math.max(...vk.map(x=>x.h));const pad=(hi-lo)*0.04;lo-=pad;hi+=pad;
-  const BINS=90,bins=new Array(BINS).fill(0),bw=(hi-lo)/BINS;
+  const BINS=300,bins=new Array(BINS).fill(0),bw=(hi-lo)/BINS;
   const sufLo=new Array(N+1).fill(Infinity),sufHi=new Array(N+1).fill(-Infinity);
   for(let i=N-1;i>=0;i--){sufLo[i]=Math.min(sufLo[i+1],K[i].l);sufHi[i]=Math.max(sufHi[i+1],K[i].h)}
   const LEV=[[10,.35],[25,.3],[50,.2],[100,.15]];
@@ -348,7 +353,7 @@ function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return (f<
 function draw(){
   const A=S.A;if(!A)return;
   const svg=$('#svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const K=S.k,N=K.length,VIS=W<560?Math.min(90,A.VIS):A.VIS,i0=N-VIS;
+  const K=S.k,NN=K.length,defV=W<560?90:180,VIS=Math.max(20,Math.min(NN,Math.round(S.vis||defV)));S.off=Math.max(0,Math.min(Math.round(S.off||0),NN-VIS));const N=NN-S.off,i0=N-VIS;
   const mR=W<560?54:66,mL=4,pT=6,plotW=W-mL-mR;
   const xP=(S.macd?1:0)+(S.srsi?1:0),PH=96,avail=H-22-pT-20-xP*(PH+10);
   const pH=Math.round(avail*0.7),vT=pT+pH+10,vH=Math.round(avail*0.13),oT=vT+vH+10,oH=avail-pH-vH;
@@ -392,7 +397,7 @@ function draw(){
   for(let i=i0;i<N;i++){const k=K[i],h=k.v/vm*vH;o+=`<rect x="${x(i)-cw/2}" y="${vT+vH-h}" width="${cw}" height="${h}" fill="${k.c>=k.o?'var(--up)':'var(--dn)'}" opacity=".45"/>`}
   o+=`<text x="${mL+4}" y="${vT+12}" style="fill:var(--ink)">거래량</text>`;
   // OI
-  const oi=S.oi.filter(r=>r.t>=K[i0].t);
+  const oi=S.oi.filter(r=>r.t>=K[i0].t&&r.t<=K[N-1].t);
   o+=`<text x="${mL+4}" y="${oT+12}" style="fill:var(--ink)">미결제약정</text>`;
   if(oi.length>2){
     const omin=Math.min(...oi.map(r=>r.v)),omax=Math.max(...oi.map(r=>r.v)),ms=TF[S.tf];
@@ -419,11 +424,28 @@ function draw(){
   svg.innerHTML=o;
   const k=K[hi_],d=new Date(k.t);
   $('#ohlc').textContent=`${dl(k.t)}   시 ${fmt(k.o)}  고 ${fmt(k.h)}  저 ${fmt(k.l)}  종 ${fmt(k.c)}  거래량 ${fmt(k.v,0)}`;
-  S._geo={i0,step,mL,VIS};
+  S._geo={i0,iE:N-1,step,mL,VIS,NN};$('#zReset').setAttribute('aria-pressed',S.off>0||!!S.vis);
 }
 
-$('#svg').addEventListener('pointermove',e=>{const g=S._geo;if(!g)return;const r=e.currentTarget.getBoundingClientRect();const i=g.i0+Math.floor((e.clientX-r.left-g.mL)/g.step);S.hover=Math.max(g.i0,Math.min(S.k.length-1,i));draw()});
-$('#svg').addEventListener('pointerleave',()=>{S.hover=null;draw()});
+const svgEl=$('#svg'),pts=new Map();let drag=null,pin=null;
+const setVis=v=>{const g=S._geo;if(!g)return;S.vis=Math.max(20,Math.min(g.NN,v));draw()};
+const hoverAt=x=>{const g=S._geo;if(!g)return;const r=svgEl.getBoundingClientRect();const i=g.i0+Math.floor((x-r.left-g.mL)/g.step);S.hover=Math.max(g.i0,Math.min(g.iE,i));draw()};
+svgEl.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svgEl.setPointerCapture(e.pointerId)}catch(_){}
+  if(pts.size===1)drag={x:e.clientX,off:S.off,moved:false};
+  if(pts.size===2){const [a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,vis:S._geo.VIS};drag=null}});
+svgEl.addEventListener('pointermove',e=>{
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pin&&pts.size===2){const [a,b]=[...pts.values()];setVis(pin.vis*pin.d/(Math.hypot(a.x-b.x,a.y-b.y)||1));return}
+  if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>5)drag.moved=true;if(drag.moved){S.off=drag.off+dx/S._geo.step;S.hover=null;draw();return}}
+  if(e.pointerType==='mouse'&&!drag)hoverAt(e.clientX)});
+const endPt=e=>{if(drag&&!drag.moved&&e.type==='pointerup')hoverAt(e.clientX);pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size)drag=null};
+svgEl.addEventListener('pointerup',endPt);svgEl.addEventListener('pointercancel',endPt);
+svgEl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!drag){S.hover=null;draw()}});
+svgEl.addEventListener('wheel',e=>{e.preventDefault();setVis(S._geo.VIS*(e.deltaY>0?1.15:1/1.15))},{passive:false});
+svgEl.addEventListener('dblclick',()=>{S.vis=null;S.off=0;draw()});
+$('#zIn').addEventListener('click',()=>setVis(S._geo.VIS/1.4));
+$('#zOut').addEventListener('click',()=>setVis(S._geo.VIS*1.4));
+$('#zReset').addEventListener('click',()=>{S.vis=null;S.off=0;S.hover=null;draw()});
 const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
 seg('#symSeg','sym',()=>load(true));seg('#tfSeg','tf',()=>{save();load(false)});seg('#sideSeg','side',position);
 $('#refresh').addEventListener('click',()=>load(false));
