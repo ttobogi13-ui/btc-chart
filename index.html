@@ -166,7 +166,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>롱 스퀴즈와 숏 스퀴즈</h3><p>한쪽 포지션이 너무 몰린 상태에서 가격이 반대로 움직이면 청산이 줄줄이 터지며 움직임이 커지는 현상입니다. 롱 스퀴즈는 롱 쏠림, 높은 펀딩비, 늘어나는 미결제약정, 바로 아래 청산 구간이 겹칠 때 위험합니다. 숏 스퀴즈는 그 반대입니다. 점검표는 이 네 조건 중 몇 개가 맞는지로 위험을 표시합니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 32 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 33 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -449,8 +449,6 @@ function draw(){
   // S/R
   const off={up:[],dn:[]};const srl=(g,c)=>{const yy=y(g.p);if(yy<pT){off.up.push(g.p);return}if(yy>pT+pH){off.dn.push(g.p);return}o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="${(1+1.6*g.n/A.maxRes).toFixed(1)}" stroke-dasharray="6 4" opacity=".85"/>`;labs.push({y:yy,c,t:fmt(g.p),ink:'var(--bg)'})};
   A.res.forEach(g=>srl(g,'var(--res)'));A.sup.forEach(g=>srl(g,'var(--sup)'));
-  if(off.up.length)o+=`<text x="${mL+6}" y="${pT+14}" style="fill:var(--res);font-weight:500">↑ 화면 위 저항 ${off.up.map(v=>fmt(v)).join(', ')}</text>`;
-  if(off.dn.length)o+=`<text x="${mL+6}" y="${pT+pH-6}" style="fill:var(--sup);font-weight:500">↓ 화면 아래 지지 ${off.dn.map(v=>fmt(v)).join(', ')}</text>`;
   if(S.bb){let up='',dn='',md='';for(let i=i0;i<N;i++){const X=x(i).toFixed(1);up+=(i===i0?'M':'L')+X+' '+y(A.bbU[i]).toFixed(1);md+=(i===i0?'M':'L')+X+' '+y(A.bbM[i]).toFixed(1)}for(let i=N-1;i>=i0;i--)dn+='L'+x(i).toFixed(1)+' '+y(A.bbL[i]).toFixed(1);
     o+=`<path d="${up}${dn}Z" fill="var(--bb)" opacity=".08"/><path d="${up}" fill="none" stroke="var(--bb)" stroke-width="1.3"/><path d="${'M'+dn.slice(1)}" fill="none" stroke="var(--bb)" stroke-width="1.3"/><path d="${md}" fill="none" stroke="var(--bb)" stroke-width="1" stroke-dasharray="4 3"/>`}
   if(S.st){let seg=[];const flush=()=>{if(seg.length<2){seg=[];return}const c=seg[0].d===1?'var(--up)':'var(--dn)';let a='',b='';seg.forEach((q,j)=>{a+=(j?'L':'M')+q.x+' '+q.y;});for(let j=seg.length-1;j>=0;j--)b+='L'+seg[j].x+' '+seg[j].cy;o+=`<path d="${a}${b}Z" fill="${c}" opacity=".1"/><path d="${a}" fill="none" stroke="${c}" stroke-width="1.6"/>`;seg=[]};
@@ -462,8 +460,14 @@ function draw(){
   const line=(arr,c,w)=>{let d='';for(let i=i0;i<N;i++)d+=(i===i0?'M':'L')+x(i).toFixed(1)+' '+y(arr[i]).toFixed(1);o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`};
   line(A.e200,'var(--e200)',2);line(A.e50,'var(--e50)',1.6);line(A.e20,'var(--e20)',1.2);
   // my liq / stop
-  const hl=(p,c,t)=>{if(!p)return;const yy=y(p);if(yy<pT||yy>pT+pH)return;o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="2"/><text x="${mL+6}" y="${yy-5}" style="fill:${c};font-weight:500">${t} ${fmt(p)}</text>`};
+  const lls=[];const hl=(p,c,t)=>{if(!p)return;const yy=y(p);if(yy<pT||yy>pT+pH)return;o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="1.6"/>`;lls.push({y:yy,c,t:`${t} ${fmt(p)}`})};
   hl(S.entry&&Math.abs(S.entry/A.price-1)>0.0005?S.entry:null,'var(--mute)','내 진입가');hl(S.myBe,'#00bcd4','손익분기');hl(S.myLiq,'var(--ink)','내 청산가');hl(S.mySl,'var(--warn)','손절 제안');
+  if(off.up.length)lls.push({y:pT,c:'var(--res)',t:`↑ 위 저항 ${off.up.map(v=>fmt(v)).join(', ')}`});
+  if(off.dn.length)lls.push({y:pT+pH+10,c:'var(--sup)',t:`↓ 아래 지지 ${off.dn.map(v=>fmt(v)).join(', ')}`});
+  {const LH=15,top=pT+LH,bot=pT+pH-2;lls.forEach(l=>l.a=Math.max(top,Math.min(bot,l.y-3)));lls.sort((a,b)=>a.a-b.a);
+   for(let i=1;i<lls.length;i++)if(lls[i].a<lls[i-1].a+LH)lls[i].a=lls[i-1].a+LH;
+   if(lls.length&&lls[lls.length-1].a>bot){lls[lls.length-1].a=bot;for(let i=lls.length-2;i>=0;i--)if(lls[i].a>lls[i+1].a-LH)lls[i].a=lls[i+1].a-LH}
+   lls.forEach(l=>{const w=l.t.length*6.6+8;o+=`<rect x="${mL+2}" y="${l.a-11}" width="${w}" height="14" rx="3" fill="var(--bg)" opacity=".82"/><text x="${mL+6}" y="${l.a}" style="fill:${l.c};font-weight:500;font-size:11px;stroke:none">${l.t}</text>`})}
   // price tag
   const py=y(A.price);o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${py}" y2="${py}" stroke="var(--ink)" stroke-width=".8" stroke-dasharray="2 3"/>`;labs.push({y:py,c:'var(--hi)',t:fmt(A.price),ink:'var(--hiInk)',bold:1});
   {const LH=16,top=pT+LH/2,bot=pT+pH-LH/2;labs.forEach(l=>l.a=Math.max(top,Math.min(bot,l.y)));labs.sort((a,b)=>a.a-b.a);
