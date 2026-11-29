@@ -38,9 +38,10 @@ h1{font-size:clamp(17px,2vw,24px);line-height:1.25;letter-spacing:-.01em;margin:
 .chips{overflow-x:auto;max-width:100%;scrollbar-width:none}
 .tfbar{margin-bottom:8px;flex:none;align-self:flex-start;max-width:100%}
 .chips button{white-space:nowrap;padding:9px 11px;flex:none}
-.unit{font-size:13px;color:var(--mute)}
-.res .sub{display:block;text-align:right;font-weight:400;font-size:12px;color:var(--mute)}
+.unit{font-size:11px;color:var(--mute)}
+.res .sub{display:block;text-align:right;font-weight:400;font-size:10.5px;color:var(--mute)}
 .btn:hover,.seg button:hover{background:var(--panel)}
+aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .seg button[aria-pressed=true]:hover{background:var(--ink)}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:12px}
 .kpi{background:var(--bg);padding:6px 8px;line-height:1.3}
@@ -68,29 +69,29 @@ h1{font-size:clamp(17px,2vw,24px);line-height:1.25;letter-spacing:-.01em;margin:
 .fig{position:relative;flex:1;min-height:0;touch-action:pan-y}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font-size:12px;fill:var(--mute);font-family:inherit;font-variant-numeric:tabular-nums}
-h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
-.verdict{border-radius:8px;padding:12px 14px;margin-bottom:14px;background:var(--panel)}
-.verdict strong{font-size:22px;display:block;line-height:1.2}
-.verdict p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+h2{font-size:14px;margin:0 0 6px;letter-spacing:-.01em}
+.verdict{border-radius:8px;padding:8px 10px;margin-bottom:10px;background:var(--panel)}
+.verdict strong{font-size:16px;display:block;line-height:1.2}
+.verdict p{margin:2px 0 0;font-size:11px;line-height:1.45;color:var(--mute)}
 .sig{list-style:none;margin:0;padding:0}
-.sig li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
-.sig .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;grid-row:span 2}
-.sig b{font-weight:500}
-.sig small{color:var(--mute);font-size:13px}
+.sig li{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:5px 0;line-height:1.4;border-top:1px solid var(--line)}
+.sig .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;grid-row:span 2}
+.sig b{font-weight:500;font-size:13px}
+.sig small{color:var(--mute);font-size:11px}
 .ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
-.calc{margin-top:16px;padding-top:14px;border-top:2px solid var(--ink)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.row label{font-size:13px;color:var(--mute);min-width:52px}
-input[type=number]{font:inherit;font-size:16px;width:9em;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.calc{margin-top:12px;padding-top:10px;border-top:2px solid var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.row label{font-size:12px;color:var(--mute);min-width:52px}
+input[type=number]{font:inherit;font-size:14px;width:8em;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
-.levval{font-weight:700;font-variant-numeric:tabular-nums;width:3.2em}
-.res{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:14px}
+.levval{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;width:3.2em}
+.res{background:var(--panel);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.4}
 .res div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
 .res span{color:var(--mute)}
 .res div>span{white-space:nowrap}
 .res .sub{white-space:normal}
 .res strong{font-variant-numeric:tabular-nums;white-space:nowrap}
-.note{font-size:13px;margin:8px 0 0}
+.note{font-size:11px;margin:6px 0 0}
 .guide{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:8px}
 .guide h3{font-size:15px;margin:0 0 4px}
 .guide p{margin:0;color:var(--mute);font-size:14px}
@@ -155,7 +156,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3><span class="sw" style="background:var(--liq)"></span>청산 밀집 추정</h3><p>최근 거래량과 10·25·50·100배 가정으로 계산한 추정치입니다. 이미 가격이 지나간 청산 구간은 지웁니다. 실제 포지션 정보가 아닙니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 12 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 13 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
