@@ -327,6 +327,7 @@ function draw(){
   const mR=W<560?54:66,mL=4,pT=6,plotW=W-mL-mR;
   const pH=Math.round(H*0.66),vT=pT+pH+10,vH=Math.round(H*0.13),oT=vT+vH+10,oH=H-oT-22;
   let lo=Infinity,hi=-Infinity;for(let i=i0;i<N;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h)}
+  const r0=A.res[0],s0=A.sup[0];if(r0&&r0.p<A.price*1.2)hi=Math.max(hi,r0.p);if(s0&&s0.p>A.price*0.8)lo=Math.min(lo,s0.p);
   const pd=(hi-lo)*0.05;lo-=pd;hi+=pd;
   const y=p=>pT+(hi-p)/(hi-lo)*pH,step=plotW/VIS,x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,Math.min(36,step*0.62));
   let o='';
@@ -338,8 +339,10 @@ function draw(){
   A.bins.forEach((v,b)=>{if(v<=0)return;const p=A.lo+(b+.5)*A.bw;if(p<lo||p>hi)return;const r=v/mx,len=plotW*0.24*r;o+=`<rect x="${mL+plotW-len}" y="${y(p)-bh/2}" width="${len}" height="${Math.max(1,bh-0.5)}" fill="var(--liq)" opacity="${(0.12+0.55*r).toFixed(2)}"/>`});
   const placed=[y(A.price)];const free=yy=>placed.every(q=>Math.abs(q-yy)>19);
   // S/R
-  const srl=(g,c)=>{const yy=y(g.p);if(yy<pT||yy>pT+pH)return;o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="${(1+1.6*g.n/A.maxRes).toFixed(1)}" stroke-dasharray="6 4" opacity=".85"/>`;if(free(yy)){placed.push(yy);o+=`<rect x="${W-mR+2}" y="${yy-9}" width="${mR-4}" height="18" rx="3" fill="${c}"/><text x="${W-mR+6}" y="${yy+4}" style="fill:var(--bg)">${fmt(g.p)}</text>`}};
+  const off={up:[],dn:[]};const srl=(g,c)=>{const yy=y(g.p);if(yy<pT){off.up.push(g.p);return}if(yy>pT+pH){off.dn.push(g.p);return}o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="${(1+1.6*g.n/A.maxRes).toFixed(1)}" stroke-dasharray="6 4" opacity=".85"/>`;if(free(yy)){placed.push(yy);o+=`<rect x="${W-mR+2}" y="${yy-9}" width="${mR-4}" height="18" rx="3" fill="${c}"/><text x="${W-mR+6}" y="${yy+4}" style="fill:var(--bg)">${fmt(g.p)}</text>`}};
   A.res.forEach(g=>srl(g,'var(--up)'));A.sup.forEach(g=>srl(g,'var(--dn)'));
+  if(off.up.length)o+=`<text x="${mL+6}" y="${pT+14}" style="fill:var(--up);font-weight:500">↑ 화면 위 저항 ${off.up.map(v=>fmt(v)).join(', ')}</text>`;
+  if(off.dn.length)o+=`<text x="${mL+6}" y="${pT+pH-6}" style="fill:var(--dn);font-weight:500">↓ 화면 아래 지지 ${off.dn.map(v=>fmt(v)).join(', ')}</text>`;
   // candles
   for(let i=i0;i<N;i++){const k=K[i],c=k.c>=k.o?'var(--up)':'var(--dn)',X=x(i);o+=`<line x1="${X}" x2="${X}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${c}"/><rect x="${X-cw/2}" y="${y(Math.max(k.o,k.c))}" width="${cw}" height="${Math.max(1,Math.abs(y(k.o)-y(k.c)))}" fill="${c}"/>`}
   // EMAs
