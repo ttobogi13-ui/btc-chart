@@ -66,10 +66,6 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .light .ck{font-size:11px;text-align:center;border:1px solid var(--line);border-radius:7px;padding:4px 2px;line-height:1.3}
 .light .ck b{display:block;font-size:14px}.light .ck.y b{color:var(--up)}.light .ck.n b{color:var(--dn)}.light .ck.u{color:var(--mute)}
 .light .bt{font-size:11px;color:var(--mute);margin-top:7px;line-height:1.5}
-.srv{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-.srv input{font:inherit;font-size:13px;width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:4px 0 6px}
-.srv .bts{display:flex;gap:6px;flex-wrap:wrap}.srv code{font-size:11px;background:var(--bg);padding:1px 5px;border-radius:4px}
-.srv ol{margin:6px 0 0;padding-left:18px;font-size:11.5px;line-height:1.6;color:#cfd3d8}
 .cal{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:11.5px;line-height:1.55;background:var(--panel)}
 .cal .ev{display:flex;justify-content:space-between;gap:8px}.cal .ev b{font-weight:700}.cal .ev span{color:var(--mute);white-space:nowrap}
 .cal .ev.soon b{color:var(--warn)}
@@ -216,20 +212,6 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
         <div class="row"><label for="alP">알림 가격</label><input type="number" id="alP" inputmode="decimal" placeholder="예: 95000"><button class="btn" id="alHy">차트 선택값</button><button class="btn" id="alAdd" style="font-weight:700">추가</button></div>
         <ul id="alList"></ul>
         <div class="log" id="alLog"></div>
-        <div class="srv" id="srv">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b>앱을 꺼도 알림 (서버)</b><span id="srvBadge" style="font-size:11px;color:var(--mute)">꺼짐</span></div>
-          <p class="note" style="color:var(--mute);margin:4px 0 0">서버가 1분마다 대신 확인해서 ntfy 앱으로 보냅니다. 가격 알림, 손절가, 청산가 근접, 신호등, 경제 일정이 대상입니다.</p>
-          <details style="margin-top:6px"><summary style="font-size:12px;cursor:pointer">처음 설정하는 방법</summary><ol>
-            <li>플레이스토어에서 <b>ntfy</b> 앱 설치</li>
-            <li>아래 <b>ntfy 구독</b> 버튼 누르기 (ntfy 앱이 열리면 구독)</li>
-            <li>PC에서 dash.cloudflare.com 무료 가입 → Workers 만들기 → 아래 <b>서버 코드 복사</b>로 복사한 코드 붙여넣고 배포</li>
-            <li>KV 저장소 만들기 → Worker 설정의 바인딩에 이름 <code>KV</code>로 연결</li>
-            <li>Worker 설정 → 트리거 → Cron <code>* * * * *</code> 추가</li>
-            <li>Worker 주소(…workers.dev)를 아래에 넣고 <b>연결</b> → <b>테스트 알림</b></li></ol></details>
-          <input id="srvUrl" placeholder="https://이름.계정.workers.dev" autocomplete="off" spellcheck="false">
-          <div class="bts"><button class="btn" id="srvCon" style="font-weight:700">연결</button><button class="btn" id="srvTest">테스트 알림</button><a class="btn" id="srvSub" style="text-decoration:none;display:inline-flex;align-items:center" href="#">ntfy 구독</a><button class="btn" id="srvCopy">서버 코드 복사</button><button class="btn" id="srvOff">끄기</button></div>
-          <p class="note" id="srvSt" style="color:var(--mute)"></p>
-        </div>
         <p class="note" style="color:var(--mute)" id="alNote">앱이 열려 있거나 방금 내려둔 동안만 울립니다. 앱을 완전히 닫거나 화면이 오래 꺼져 있으면 휴대폰이 앱을 멈춰 알림이 오지 않습니다. 지금 보고 있는 코인 기준으로 확인합니다.</p>
       </div>
     </aside>
@@ -250,7 +232,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>경제 일정</h3><p>미국 CPI, FOMC 같은 큰 발표 전후에는 위아래로 크게 흔들려 손절과 청산이 동시에 터지기 쉽습니다. 발표 30분 전에는 배율을 낮추거나 진입을 미루세요. 차트에는 세로 점선으로 표시됩니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 49 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 50 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -267,7 +249,7 @@ const OIP=new Set(['5m','15m','1h','2h','4h','1d']);
 const TFN={"5m": "5분", "15m": "15분", "1h": "1시간", "2h": "2시간", "4h": "4시간", "1d": "일봉", "3d": "3일봉", "1w": "주봉", "1M": "월봉", "1y": "연봉"};
 const dl=t=>{const d=new Date(t),p2=n=>String(n).padStart(2,'0');if(S.tf==='1y')return d.getFullYear()+'년';if(S.tf==='1M')return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`;if(TF[S.tf]>=864e5)return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;return `${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 let SV={};try{SV=JSON.parse(localStorage.getItem('lv-check')||'{}')}catch(e){}
-const save=()=>{if(typeof srvKick==='function')srvKick();try{SV.ex=S.ex;SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,size:$('#size').value,mode:S.mode,bal:$('#bal').value,real:$('#real').value};localStorage.setItem('lv-check',JSON.stringify({m40:1,srv:SV.srv,al:SV.al,ex:S.ex,pos:SV.pos,bb:S.bb,ha:S.ha,fib:S.fib,st:S.st,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,lqOn:S.lqOn,whOn:S.whOn,vpOn:S.vpOn,dvOn:S.dvOn,evOn:S.evOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value}))}catch(e){}};
+const save=()=>{try{SV.ex=S.ex;SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,size:$('#size').value,mode:S.mode,bal:$('#bal').value,real:$('#real').value};localStorage.setItem('lv-check',JSON.stringify({m40:1,al:SV.al,ex:S.ex,pos:SV.pos,bb:S.bb,ha:S.ha,fib:S.fib,st:S.st,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,lqOn:S.lqOn,whOn:S.whOn,vpOn:S.vpOn,dvOn:S.dvOn,evOn:S.evOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value}))}catch(e){}};
 const S={ex:'binance',mode:'iso',sym:'BTCUSDT',tf:'4h',live:false,k:[],oi:[],ls:null,fund:null,side:'long',lev:5,entry:null,hover:null,A:null,at:null};
 const fmt=(n,d)=>{if(d===undefined)d=n>=1000?0:2;return n.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d})};
 const pct=(n,d=2)=>(n>0?'+':'')+n.toFixed(d)+'%';
@@ -549,8 +531,7 @@ function notify(title,body){
   AL.log.unshift(new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' · '+title+' · '+body);AL.log=AL.log.slice(0,5);alRender();save();
   try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(_){}
   const t=document.createElement('div');t.className='toast';t.textContent=title+' · '+body;document.body.append(t);setTimeout(()=>t.remove(),7000);
-  const covered=SRV.ok&&/도달|청산가 근접|신호등|30분 후/.test(title);
-  if(!covered&&AL.on&&'Notification' in window&&Notification.permission==='granted'){const o={body,tag:title,renotify:true,icon:'icon-192.png',badge:'icon-192.png',vibrate:[250,120,250]};
+  if(AL.on&&'Notification' in window&&Notification.permission==='granted'){const o={body,tag:title,renotify:true,icon:'icon-192.png',badge:'icon-192.png',vibrate:[250,120,250]};
     const fb=()=>{try{new Notification(title,o)}catch(_){}};
     if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,o)).catch(fb);else fb()}
 }
@@ -718,38 +699,6 @@ $('#okSave').addEventListener('click',async()=>{const o=okxKeys()||{},k={k:$('#o
   try{localStorage.setItem('lv-okx',JSON.stringify(k))}catch(_){}$('#okS').value='';$('#okP').value='';$('#okxForm').hidden=true;okxStat('연결 중…','');okxSync()});
 $('#okDel').addEventListener('click',()=>{try{localStorage.removeItem('lv-okx')}catch(_){}S.sync=null;$('#okK').value='';$('#okS').value='';$('#okP').value='';$('#okxForm').hidden=true;okxStat('연동을 해제했습니다. 키를 이 휴대폰에서 지웠습니다.','');position()});
 setInterval(()=>{if(!document.hidden&&okxKeys())okxSync()},20000);
-// ===== 서버 알림 (Cloudflare + ntfy) =====
-const SRV={ok:false};
-SV.srv=SV.srv||{};if(!SV.srv.key)SV.srv.key=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');if(!SV.srv.topic)SV.srv.topic='jinip-'+[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const srvBase=()=>(SV.srv.url||'').trim().replace(/\/+$/,'');
-function srvSt(t,c){$('#srvSt').innerHTML=t;$('#srvSt').style.color=c?cssv(c):'var(--mute)'}
-function srvCfg(){const hasPos=(+$('#size').value||+$('#margin').value)>0,r=v=>v?+v.toPrecision(6):null;
-  return {topic:SV.srv.topic,sym:S.sym,app:location.href.split('#')[0].split('?')[0],t:{sl:AL.sl,liq:AL.liq,lt:AL.lt,ev:AL.ev},alerts:AL.list.map(x=>({id:x.id,sym:x.sym,p:x.p,dir:x.dir})),pos:{[S.sym]:hasPos&&S.A?{side:S.side,sl:r(S.mySl),liq:r(S.myLiq)}:null}}}
-let srvT=0,srvLast='',srvLastO=null;
-function srvKick(){if(!SV.srv.on||!srvBase())return;clearTimeout(srvT);srvT=setTimeout(srvPush,4000)}
-async function srvPush(force){if(!SV.srv.on||!srvBase())return;const c=srvCfg();
-  const q=c.pos[S.sym],L=srvLastO,near=(x,y)=>(!x&&!y)||(x&&y&&Math.abs(x/y-1)<0.003),cmp=JSON.stringify({...c,pos:null});
-  if(!force&&L&&cmp===srvLast&&L.sym===S.sym&&((!q&&!L.q)||(q&&L.q&&q.side===L.q.side&&near(q.sl,L.q.sl)&&near(q.liq,L.q.liq))))return;
-  try{const r=await fetch(srvBase()+'/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:SV.srv.key,cfg:c})});const j=await r.json();
-    if(!j.ok)throw new Error(j.err||r.status);srvLast=cmp;srvLastO={sym:S.sym,q};return true}catch(e){srvSt('서버에 설정을 보내지 못했습니다 · '+String(e.message||e),'bad');SRV.ok=false;srvBadge();return false}}
-function srvBadge(){const b=$('#srvBadge');b.textContent=SV.srv.on?(SRV.ok?'작동 중':'확인 중'):'꺼짐';b.style.color=SV.srv.on&&SRV.ok?'var(--up)':'var(--mute)'}
-async function srvPoll(){if(!SV.srv.on||!srvBase())return;
-  try{const j=await getJ(srvBase()+'/config?key='+SV.srv.key);if(!j.ok)throw new Error(j.err);
-    if(j.fired&&j.fired.length){const n=AL.list.length;AL.list=AL.list.filter(x=>!j.fired.includes(x.id));if(AL.list.length!==n){alRender();save()}}
-    const ago=j.run?Math.round((Date.now()-j.run)/6e4):null;SRV.ok=!!j.run&&ago<=35;
-    srvSt(j.run?`<b style="color:var(--up)">서버 작동 중</b> · 마지막 기록 ${ago}분 전${j.px?' · '+fmt(j.px):''}${j.src?' ('+({okx:'OKX',binance:'바이낸스',coinbase:'코인베이스'}[j.src]||j.src)+')':''}<br>앱이 열려 있어도 이 알림들은 ntfy로만 옵니다 (중복 방지).`:'설정은 저장됐지만 서버가 아직 한 번도 돌지 않았습니다. Cron 트리거 <code>* * * * *</code>를 추가했는지 확인하고 1~2분 기다리세요.',j.run?'':'warn')}
-  catch(e){SRV.ok=false;srvSt('서버에 연결할 수 없습니다 · 주소를 확인하세요','bad')}srvBadge()}
-$('#srvSub').href='ntfy://ntfy.sh/'+SV.srv.topic;
-$('#srvSub').addEventListener('click',()=>{setTimeout(()=>{if(!document.hidden)srvSt(`ntfy 앱이 안 열리면: ntfy 앱 → + 버튼 → 주제 이름에 <code>${SV.srv.topic}</code> 입력 → 구독`,'')},1500)});
-$('#srvUrl').value=SV.srv.url||'';
-$('#srvCon').addEventListener('click',async()=>{let u=$('#srvUrl').value.trim();if(!u){srvSt('Worker 주소를 넣으세요.','bad');return}if(!/^https?:\/\//.test(u))u='https://'+u;
-  SV.srv.url=u;SV.srv.on=true;$('#srvUrl').value=u;save();srvSt('연결 중…','');if(await srvPush(true)){await srvPoll();if(!$('#srvSt').textContent.includes('작동'))srvSt('<b style="color:var(--up)">연결됨</b> · 설정을 서버에 저장했습니다. 이제 <b>테스트 알림</b>을 눌러 ntfy로 오는지 확인하세요.','')}srvBadge()});
-$('#srvTest').addEventListener('click',async()=>{if(!srvBase()){srvSt('먼저 연결하세요.','bad');return}try{const r=await fetch(srvBase()+'/test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:SV.srv.key})});const j=await r.json();srvSt(j.ok?'테스트 알림을 보냈습니다. ntfy 알림이 왔는지 확인하세요. 안 오면 ntfy 구독 주제를 확인하세요: <code>'+SV.srv.topic+'</code>':'실패 · '+(j.err||r.status),j.ok?'':'bad')}catch(e){srvSt('서버에 연결할 수 없습니다.','bad')}});
-$('#srvCopy').addEventListener('click',async()=>{try{const t=await (await fetch('worker.js',{cache:'no-store'})).text();await navigator.clipboard.writeText(t);srvSt('서버 코드를 복사했습니다. Cloudflare Worker 편집 화면에 붙여넣으세요.','')}catch(e){srvSt('복사하지 못했습니다. PC에서 이 주소를 열어 전체 복사하세요: '+location.href.split('#')[0].replace(/[^/]*$/,'')+'worker.js','bad')}});
-$('#srvOff').addEventListener('click',()=>{SV.srv.on=false;SRV.ok=false;save();srvSt('서버 알림을 껐습니다. 서버는 그대로 있으니 다시 연결을 누르면 켜집니다. (서버 쪽 알림까지 멈추려면 ntfy 구독을 해제하세요)','');srvBadge();
-  if(srvBase())fetch(srvBase()+'/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:SV.srv.key,cfg:{...srvCfg(),topic:''}})}).catch(()=>{})});
-srvBadge();if(SV.srv.on){srvPoll();}setInterval(()=>{if(!document.hidden){srvPoll();srvKick()}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SV.srv.on)srvPoll()});
 function candleEnd(){const K=S.k;if(!K.length)return null;const t=K[K.length-1].t,d=new Date(t);
   if(S.tf==='1M')return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1);if(S.tf==='1y')return Date.UTC(d.getUTCFullYear()+1,0,1);return t+TF[S.tf]}
 function cdText(){const e=candleEnd();if(!e)return '';let r=Math.max(0,Math.floor((e-Date.now())/1000));const p2=n=>String(n).padStart(2,'0');
