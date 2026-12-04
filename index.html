@@ -208,7 +208,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
       </div>
       <div class="calc alr" id="alr">
         <h2 style="display:flex;justify-content:space-between;align-items:center">가격 알림 <button class="btn" id="alOn" style="font-size:11px;min-height:26px;padding:2px 10px;font-weight:700">알림 켜기</button></h2>
-        <div class="chk"><label><input type="checkbox" id="alSl">손절가 도달</label><label><input type="checkbox" id="alLiq">청산가 2% 근접</label><label><input type="checkbox" id="alSr">지지·저항 돌파</label><label><input type="checkbox" id="alEv">주요 일정 30분 전</label><label><input type="checkbox" id="alDv">다이버전스</label><label><input type="checkbox" id="alLt">신호등 켜짐</label></div>
+        <div class="chk"><label><input type="checkbox" id="alSl">손절가 도달</label><label><input type="checkbox" id="alLiq">청산가 2% 근접</label><label><input type="checkbox" id="alSr">지지·저항 돌파</label><label><input type="checkbox" id="alEv">주요 일정 30분 전</label><label><input type="checkbox" id="alDv">다이버전스</label><label><input type="checkbox" id="alLt">신호등 켜짐·꺼짐</label></div>
         <div class="row"><label for="alP">알림 가격</label><input type="number" id="alP" inputmode="decimal" placeholder="예: 95000"><button class="btn" id="alHy">차트 선택값</button><button class="btn" id="alAdd" style="font-weight:700">추가</button></div>
         <ul id="alList"></ul>
         <div class="log" id="alLog"></div>
@@ -232,7 +232,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>경제 일정</h3><p>미국 CPI, FOMC 같은 큰 발표 전후에는 위아래로 크게 흔들려 손절과 청산이 동시에 터지기 쉽습니다. 발표 30분 전에는 배율을 낮추거나 진입을 미루세요. 차트에는 세로 점선으로 표시됩니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 45 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 46 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -629,7 +629,7 @@ function ltRender(){const el=$('#light');if(!el)return;const r=ltEval();if(!r){e
   else if(b&&b.err)bt='<div class="bt">과거 검증 자료를 불러오지 못했습니다.</div>';else bt='<div class="bt">과거 검증 계산 중…</div>';
   el.innerHTML=`<div class="hd"><span class="bulb"></span><div><div class="t" style="color:${r.st>0?'var(--up)':r.st<0?'var(--dn)':'var(--ink)'}">진입 신호등 · ${title}</div><div class="why">${r.why}</div></div></div>
   <div class="cks">${r.c.map(x=>`<div class="ck ${x.ok===true?'y':x.ok===false?'n':'u'}"><b>${x.ok===true?'✓':x.ok===false?'✗':'·'}</b>${x.n}</div>`).join('')}</div>${bt}`;
-  const key=S.sym+':'+r.st;if(!S.lt0)S.lt0=Date.now();if(Date.now()-S.lt0>20000&&S.ltK!==undefined&&S.ltK!==key&&r.st&&AL.lt&&S.ltSym===S.sym)notify(`${S.sym.replace('USDT','')} 신호등 ${r.st>0?'🟢 롱 자리':'🔴 숏 자리'}`,r.c.map(x=>x.why).join(' · '));
+  const key=S.sym+':'+r.st;if(!S.lt0)S.lt0=Date.now();if(Date.now()-S.lt0>20000&&S.ltK!==undefined&&S.ltK!==key&&AL.lt&&S.ltSym===S.sym){const pv=+S.ltK.split(':')[1],cn=S.sym.replace('USDT','');if(r.st)notify(`${cn} 신호등 ${r.st>0?'🟢 롱 자리':'🔴 숏 자리'}`,r.c.map(x=>x.why).join(' · '));else if(pv)notify(`${cn} 신호등 꺼짐 (${pv>0?'롱':'숏'} → 쉬기)`,r.why+' · 들고 있다면 익절·손절을 점검하세요')}
   S.ltK=key;S.ltSym=S.sym}
 $('#mtf').addEventListener('click',e=>{const b=e.target.closest('button[data-tf]');if(!b||b.dataset.tf===S.tf)return;const t=$(`#tfSeg button[data-v="${b.dataset.tf}"]`);if(t)t.click()});
 // ===== 큰손 체결 =====
