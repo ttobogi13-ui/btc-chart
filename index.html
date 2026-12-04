@@ -232,7 +232,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>경제 일정</h3><p>미국 CPI, FOMC 같은 큰 발표 전후에는 위아래로 크게 흔들려 손절과 청산이 동시에 터지기 쉽습니다. 발표 30분 전에는 배율을 낮추거나 진입을 미루세요. 차트에는 세로 점선으로 표시됩니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 46 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 47 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -625,7 +625,7 @@ function ltRender(){const el=$('#light');if(!el)return;const r=ltEval();if(!r){e
   const title=r.st>0?'롱 자리':r.st<0?'숏 자리':'쉬기';
   const b=BT[S.sym];let bt='';
   if(b&&b.L){const f=(x,nm)=>x.n?`${nm} ${x.n}번 · 4시간 뒤 맞음 <b style="color:${x.w>=55?'var(--up)':x.w<45?'var(--dn)':'var(--ink)'}">${x.w.toFixed(0)}%</b> · 평균 ${x.avg>0?'+':''}${x.avg.toFixed(2)}%`:`${nm} 0번`;
-    bt=`<div class="bt">지난 ${b.days}일 검증: ${f(b.L,'롱 자리')} / ${f(b.S,'숏 자리')}<br>펀딩비·일정 조건은 과거 자료가 없어 빼고 계산했습니다. 50% 근처면 동전 던지기 수준입니다.</div>`}
+    bt=`<div class="bt">지난 ${b.days}일 검증: ${f(b.L,'롱 자리')} / ${f(b.S,'숏 자리')}</div>`}
   else if(b&&b.err)bt='<div class="bt">과거 검증 자료를 불러오지 못했습니다.</div>';else bt='<div class="bt">과거 검증 계산 중…</div>';
   el.innerHTML=`<div class="hd"><span class="bulb"></span><div><div class="t" style="color:${r.st>0?'var(--up)':r.st<0?'var(--dn)':'var(--ink)'}">진입 신호등 · ${title}</div><div class="why">${r.why}</div></div></div>
   <div class="cks">${r.c.map(x=>`<div class="ck ${x.ok===true?'y':x.ok===false?'n':'u'}"><b>${x.ok===true?'✓':x.ok===false?'✗':'·'}</b>${x.n}</div>`).join('')}</div>${bt}`;
