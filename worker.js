@@ -75,14 +75,14 @@ async function push(cfg, title, message, priority = 4, tag) {
   await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: cfg.topic, title, message, priority, tags: tag ? [tag] : undefined, click: cfg.app || undefined }) });
 }
 
-async function light(sym, ev) {
+async function light(sym, ev, prev) {
   const [a, b, c, f, ls] = await Promise.all([candles(sym, '15m', 100), candles(sym, '1h', 300), candles(sym, '4h', 300), funding(sym), lsRatio(sym)]);
   const t1 = trendLast(b.k), t4 = trendLast(c.k), r15 = rsiLast(a.k.map(x => x.c));
   if (t1 == null || t4 == null) return null;
   const big = t1 === 1 && t4 === 1 ? 1 : t1 === -1 && t4 === -1 ? -1 : 0, side = big === -1 ? -1 : 1;
   const lp = ls == null ? null : Math.round(ls / (ls + 1) * 100), n = Date.now();
   const evNear = ev.find(e => e.t > n - 30 * 6e4 && e.t < n + 2 * 36e5);
-  const ok2 = side > 0 ? r15 <= 45 : r15 >= 55;
+  const on = prev === side, ok2 = on ? (side > 0 ? r15 < 55 : r15 > 45) : (side > 0 ? r15 <= 45 : r15 >= 55);
   const ok3 = side > 0 ? !((f != null && f > 0.0003) || (lp != null && lp >= 65)) : !((f != null && f < -0.00005) || (lp != null && 100 - lp >= 60));
   const st = big !== 0 && ok2 && ok3 && !evNear ? side : 0;
   const why = big === 0 ? `1시간 ${t1 > 0 ? '↑' : t1 < 0 ? '↓' : '→'} · 4시간 ${t4 > 0 ? '↑' : t4 < 0 ? '↓' : '→'} 엇갈림`
@@ -126,11 +126,19 @@ async function run(env) {
       if (df > 0 && df <= 30 * 6e4 && !st[k]) { st[k] = 1; await push(cfg, `30분 후 ${e.n}`, '변동성 주의 · 배율을 낮추세요', 4, 'calendar'); } }
     for (const k of Object.keys(st)) if (k[0] === 'e' && +k.slice(1) < n - 864e5) delete st[k]; }
   if (t.lt) { const sym = cfg.sym || 'BTCUSDT';
-    try { const r = await light(sym, ev); if (r) { const k = 'lt' + sym, pv = st[k];
-      if (pv !== undefined && pv !== r.st) {
-        if (r.st) await push(cfg, `${coinOf(sym)} 신호등 ${r.st > 0 ? '🟢 롱 자리' : '🔴 숏 자리'}`, `${r.why} · 현재가 ${fmt(r.price)}`, 5, r.st > 0 ? 'green_circle' : 'red_circle');
-        else if (pv) await push(cfg, `${coinOf(sym)} 신호등 꺼짐 (${pv > 0 ? '롱' : '숏'} → 쉬기)`, `${r.why} · 들고 있다면 익절·손절을 점검하세요`, 4, 'white_circle'); }
-      st[k] = r.st; } } catch (_) {} }
+    try { const k = 'lt' + sym, r = await light(sym, ev, st[k]); if (r) { const now = Date.now(), N = st['ln' + sym] || null;
+      st[k] = r.st;
+      if (!N) st['ln' + sym] = { c: r.st, ct: now, s: r.st, t: 0 };
+      else {
+        if (r.st !== N.c) { N.c = r.st; N.ct = now; }
+        // 5분 이상 유지 + 30분에 한 번만
+        if (N.c !== N.s && now - N.ct >= 5 * 6e4 && now - N.t >= 30 * 6e4) {
+          const pv = N.s; N.s = N.c; N.t = now;
+          if (N.c) await push(cfg, `${coinOf(sym)} 신호등 ${N.c > 0 ? '🟢 롱 자리' : '🔴 숏 자리'}`, `${r.why} · 5분 유지 확인됨 · 현재가 ${fmt(r.price)}`, 5, N.c > 0 ? 'green_circle' : 'red_circle');
+          else if (pv) await push(cfg, `${coinOf(sym)} 신호등 꺼짐 (${pv > 0 ? '롱' : '숏'} → 쉬기)`, `${r.why} · 들고 있다면 익절·손절을 점검하세요`, 4, 'white_circle');
+        }
+        st['ln' + sym] = N;
+      } } } catch (_) {} }
   // 무료 한도(하루 쓰기 1000회) 안에서: 바뀐 게 있거나 30분마다 한 번만 저장
   const cur = cfg.sym || 'BTCUSDT';
   if (JSON.stringify(st) !== before || !st.run || Date.now() - st.run > 30 * 6e4) {
