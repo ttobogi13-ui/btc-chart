@@ -65,6 +65,8 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .light .cks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
 .light .ck{font-size:11px;text-align:center;border:1px solid var(--line);border-radius:7px;padding:4px 2px;line-height:1.3}
 .light .ck b{display:block;font-size:14px}.light .ck.y b{color:var(--up)}.light .ck.n b{color:var(--dn)}.light .ck.u{color:var(--mute)}
+.light .plan{font-size:12.5px;margin-top:8px;padding:6px 8px;border-radius:7px;background:var(--bg)}
+.light .conf{font-size:12.5px;margin-top:8px;padding:6px 8px;border-radius:7px;background:rgba(246,70,93,.12);border:1px solid rgba(246,70,93,.5);color:#ffb3bd;font-weight:700}
 .light .bt{font-size:11px;color:var(--mute);margin-top:7px;line-height:1.5}
 .folded .fb{display:none!important}
 .fh{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -230,18 +232,18 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>지지와 저항</h3><p>최근 고점과 저점이 여러 번 모인 가격대입니다. 터치 횟수가 많을수록 굵게 표시됩니다. 손절은 지지선 바로 아래에 둡니다.</p></div>
     <div><h3>롱 스퀴즈와 숏 스퀴즈</h3><p>한쪽 포지션이 너무 몰린 상태에서 가격이 반대로 움직이면 청산이 줄줄이 터지며 움직임이 커지는 현상입니다. 롱 스퀴즈는 롱 쏠림, 높은 펀딩비, 늘어나는 미결제약정, 최근 1시간 롱 청산 몰림이 겹칠 때 위험합니다. 숏 스퀴즈는 그 반대입니다. 점검표는 이 네 조건 중 몇 개가 맞는지로 위험을 표시합니다.</p></div>
     <div><h3>실제 청산 (동그라미)</h3><p>거래소에서 실제로 강제 청산된 주문입니다. 빨간 원은 롱 청산, 초록 원은 숏 청산이고 클수록 금액이 큽니다. 한쪽 청산이 몰린 뒤에는 반등이나 되돌림이 자주 나옵니다. 바이낸스는 1초에 가장 큰 1건만 알려줘서 합계가 실제보다 적게 잡힙니다. OKX는 앱을 켤 때 최근 내역도 불러옵니다.</p></div>
-    <div><h3>진입 신호등</h3><p>네 가지가 모두 맞을 때만 켜집니다. ① 1시간·4시간 추세가 같은 방향 ② 15분 RSI가 눌렸을 때(롱 45 이하에서 켜지고 55를 넘어야 꺼짐, 숏은 반대) ③ 펀딩비·롱숏 쏠림 과열 아님 ④ 2시간 안에 큰 경제 발표 없음. 대부분의 시간은 "쉬기"가 정상입니다. 알림은 상태가 5분 이상 유지될 때만, 그리고 30분에 최대 한 번만 옵니다. 아래 검증 숫자는 같은 규칙을 지난 약 10일에 적용했을 때 4시간 뒤 방향이 맞은 비율입니다. 미래 수익을 보장하지 않습니다.</p></div>
-    <div><h3>큰손 체결</h3><p>한 번에 BTC $50만, ETH $20만 이상 시장가로 체결된 주문의 1시간 합계입니다. 차트 위 청산 줄 아래에 매수·매도 금액으로 나옵니다. 한쪽이 크게 많으면 큰손이 그 방향으로 밀고 있다는 뜻입니다.</p></div>
+    <div><h3>진입 신호등</h3><p>네 가지가 모두 맞을 때만 켜집니다. ① 1시간·4시간 추세가 같은 방향 ② 15분 RSI가 눌렸을 때(롱 45 이하에서 켜지고 55를 넘어야 꺼짐, 숏은 반대) ③ 펀딩비·롱숏 쏠림 과열 아님 ④ 2시간 안에 큰 경제 발표 없음. 대부분의 시간은 "쉬기"가 정상입니다. 알림은 상태가 5분 이상 유지될 때만, 그리고 30분에 최대 한 번만 옵니다. 켜지면 손절(15분 변동폭 ATR×1.5)과 목표(손절 폭의 2배)를 함께 보여줍니다. 아래 검증 숫자는 같은 규칙을 지난 약 30일에 적용했을 때 손절보다 목표에 먼저 닿은 비율과 평균 손익(R, 손절 폭 1배 = 1R)입니다. 손익비가 1:2라 33%만 넘어도 이익입니다. 보유 포지션이 큰 흐름과 반대면 경고합니다. 미래 수익을 보장하지 않습니다.</p></div>
     <div><h3>매물대</h3><p>오른쪽 가로 막대는 화면에 보이는 기간 동안 가격대별로 거래된 양입니다. 초록은 상승 봉, 빨강은 하락 봉 거래량입니다. 막대가 긴 가격대는 지지·저항이 되기 쉽고, 노란 점선 POC는 가장 많이 거래된 가격입니다.</p></div>
     <div><h3>다이버전스</h3><p>가격은 고점을 높였는데 RSI는 낮아지면 약세 다이버전스(상승 힘 약화), 가격은 저점을 낮췄는데 RSI는 높아지면 강세 다이버전스(하락 힘 약화)입니다. 두 고점 또는 저점을 잇는 점선으로 표시합니다. 반전 신호지만 단독으로 진입하지 말고 지지·저항과 함께 보세요.</p></div>
     <div><h3>경제 일정</h3><p>미국 CPI, FOMC 같은 큰 발표 전후에는 위아래로 크게 흔들려 손절과 청산이 동시에 터지기 쉽습니다. 발표 30분 전에는 배율을 낮추거나 진입을 미루세요. 차트에는 세로 점선으로 표시됩니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 51 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 52 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
-<script>
+<script>try{localStorage.removeItem('lv-wh')}catch(_){}
+
 (function(){var ua=navigator.userAgent,u=location.href;
   if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
   if(/Android/i.test(ua)&&/(NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\))/i.test(ua)&&location.protocol==='https:'){location.href='intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
@@ -256,7 +258,7 @@ const TFN={"5m": "5분", "15m": "15분", "1h": "1시간", "2h": "2시간", "4h":
 const dl=t=>{const d=new Date(t),p2=n=>String(n).padStart(2,'0');if(S.tf==='1y')return d.getFullYear()+'년';if(S.tf==='1M')return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`;if(TF[S.tf]>=864e5)return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;return `${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 let SV={};try{SV=JSON.parse(localStorage.getItem('lv-check')||'{}')}catch(e){}
 SV.fold=SV.fold||{cal:true,alr:true,guide:true};
-const save=()=>{try{SV.ex=S.ex;SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,size:$('#size').value,mode:S.mode,bal:$('#bal').value,real:$('#real').value};localStorage.setItem('lv-check',JSON.stringify({m40:1,fold:SV.fold,al:SV.al,ex:S.ex,pos:SV.pos,bb:S.bb,ha:S.ha,fib:S.fib,st:S.st,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,lqOn:S.lqOn,whOn:S.whOn,vpOn:S.vpOn,dvOn:S.dvOn,evOn:S.evOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value}))}catch(e){}};
+const save=()=>{try{SV.ex=S.ex;SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,size:$('#size').value,mode:S.mode,bal:$('#bal').value,real:$('#real').value};localStorage.setItem('lv-check',JSON.stringify({m40:1,fold:SV.fold,al:SV.al,ex:S.ex,pos:SV.pos,bb:S.bb,ha:S.ha,fib:S.fib,st:S.st,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,lqOn:S.lqOn,vpOn:S.vpOn,dvOn:S.dvOn,evOn:S.evOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value}))}catch(e){}};
 const S={ex:'binance',mode:'iso',sym:'BTCUSDT',tf:'4h',live:false,k:[],oi:[],ls:null,fund:null,side:'long',lev:5,entry:null,hover:null,A:null,at:null};
 const fmt=(n,d)=>{if(d===undefined)d=n>=1000?0:2;return n.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d})};
 const pct=(n,d=2)=>(n>0?'+':'')+n.toFixed(d)+'%';
@@ -497,9 +499,9 @@ const lqCut=L=>{const mn=S.sym==='BTCUSDT'?1e5:5e4;if(!L.length)return mn;const 
 const usdS=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+v.toFixed(0);
 function lqBarR(){const el=$('#lqBar');if(!el)return;if(!S.lqOn||!S.live){el.innerHTML='';return}
   const L=LQ[S.sym]||[],n=Date.now(),sum=(ms,sd)=>L.reduce((a,z)=>a+(n-z.t<=ms&&z.side===sd?z.usd:0),0);
-  if(!L.length){el.innerHTML='<span style="color:var(--mute)">실제 청산: 수집 중 · 앱이 열려 있는 동안 쌓입니다</span>'+whLine();return}
+  if(!L.length){el.innerHTML='<span style="color:var(--mute)">실제 청산: 수집 중 · 앱이 열려 있는 동안 쌓입니다</span>'+'';return}
   const h1l=sum(36e5,'long'),h1s=sum(36e5,'short'),dl_=sum(864e5,'long'),ds=sum(864e5,'short');
-  el.innerHTML=`<span style="color:var(--mute)">실제 청산</span> 1시간 <b style="color:#ff4d6a">롱 ${usdS(h1l)}</b> · <b style="color:#2ee59d">숏 ${usdS(h1s)}</b> <span style="color:var(--mute)">| 24시간 롱 ${usdS(dl_)} · 숏 ${usdS(ds)}${S.ex==='binance'?' · 초당 1건만 집계':''} · 차트엔 ${usdS(lqCut(L.filter(z=>n-z.t<=864e5)))} 이상만</span>`+whLine()}
+  el.innerHTML=`<span style="color:var(--mute)">실제 청산</span> 1시간 <b style="color:#ff4d6a">롱 ${usdS(h1l)}</b> · <b style="color:#2ee59d">숏 ${usdS(h1s)}</b> <span style="color:var(--mute)">| 24시간 롱 ${usdS(dl_)} · 숏 ${usdS(ds)}${S.ex==='binance'?' · 초당 1건만 집계':''} · 차트엔 ${usdS(lqCut(L.filter(z=>n-z.t<=864e5)))} 이상만</span>`}
 function wsStat(){const e=document.getElementById('wsSt');if(!e)return;e.innerHTML=WS.ok?'<i class="wsdot" style="background:var(--up)"></i>실시간 체결 연결됨':WS.key?'<i class="wsdot" style="background:var(--warn)"></i>실시간 연결 중 · 1분마다 갱신':'1분마다 자동 갱신'}
 function wsClose(){clearTimeout(WS.t);clearInterval(WS.ping);WS.s.forEach(w=>{w.onclose=null;try{w.close()}catch(_){}});WS.s=[];WS.ok=false;WS.key='';wsStat()}
 function wsOpen(){
@@ -511,13 +513,12 @@ function wsOpen(){
     w.onopen=()=>{WS.retry=0;WS.ok=true;wsStat();if(onopen)onopen(w)};w.onmessage=e=>{if(e.data==='pong')return;try{onmsg(JSON.parse(e.data))}catch(_){}};w.onclose=down;w.onerror=()=>{};WS.s.push(w)};
   const coin=S.sym.replace('USDT',''),sym=S.sym;
   if(S.ex==='binance'){const l=sym.toLowerCase(),iv=S.tf==='1y'?'1M':S.tf;
-    mk(`wss://fstream.binance.com/stream?streams=${l}@kline_${iv}/${l}@forceOrder/${l}@aggTrade`,m=>{const x=m.data;if(!x)return;
-      if(x.e==='aggTrade'){const p=+x.p;whFeed(sym,+x.T,p,p*(+x.q),x.m?'sell':'buy');return}
+    mk(`wss://fstream.binance.com/stream?streams=${l}@kline_${iv}/${l}@forceOrder`,m=>{const x=m.data;if(!x)return;
       if(x.e==='kline'){const k=x.k;tick({t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v})}
       else if(x.e==='forceOrder'){const q=x.o,p=+q.ap||+q.p,z=+q.z||+q.q;lqAdd(sym,{t:+q.T,p,usd:p*z,side:q.S==='SELL'?'long':'short'});tick(null)}});
   }else{const inst=coin+'-USDT-SWAP';
     mk('wss://ws.okx.com:8443/ws/v5/business',m=>{if(!m.data||!m.arg||!/^candle/.test(m.arg.channel))return;for(const r of m.data)tick({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[6]})},w=>w.send(JSON.stringify({op:'subscribe',args:[{channel:'candle'+OKB[S.tf],instId:inst}]})));
-    mk('wss://ws.okx.com:8443/ws/v5/public',m=>{if(!m.data||!m.arg)return;if(m.arg.channel==='trades'){for(const t of m.data){const p=+t.px;whFeed(sym,+t.ts,p,p*(+t.sz)*(CT[coin]||1),t.side)}return}if(m.arg.channel!=='liquidation-orders')return;let a=0;for(const g of m.data){if(g.instId!==inst)continue;for(const z of g.details||[]){lqOkx(sym,coin,z);a=1}}if(a)tick(null)},w=>w.send(JSON.stringify({op:'subscribe',args:[{channel:'liquidation-orders',instType:'SWAP'},{channel:'trades',instId:inst}]})));
+    mk('wss://ws.okx.com:8443/ws/v5/public',m=>{if(!m.data||!m.arg)return;if(m.arg.channel!=='liquidation-orders')return;let a=0;for(const g of m.data){if(g.instId!==inst)continue;for(const z of g.details||[]){lqOkx(sym,coin,z);a=1}}if(a)tick(null)},w=>w.send(JSON.stringify({op:'subscribe',args:[{channel:'liquidation-orders',instType:'SWAP'}]})));
     WS.ping=setInterval(()=>WS.s.forEach(w=>{if(w.readyState===1)w.send('ping')}),20000);
   }
 }
@@ -613,46 +614,51 @@ function ltEval(){if(!S.live)return null;const m=mtfCur(),t1=m['1h'],t4=m['4h'];
     {n:'과열 아님',ok:side>0?!((f!=null&&f>0.0003)||(lp&&lp[0]>=65)):!((f!=null&&f<-0.00005)||(lp&&lp[1]>=60)),why:side>0?((f!=null&&f>0.0003)?`펀딩비 ${(f*100).toFixed(3)}% 과열`:(lp&&lp[0]>=65)?`롱 ${lp[0]}% 쏠림`:'과열 없음'):((f!=null&&f<-0.00005)?`펀딩비 마이너스 ${(f*100).toFixed(3)}%`:(lp&&lp[1]>=60)?`숏 ${lp[1]}% 쏠림`:'과열 없음')},
     {n:'일정 없음',ok:!ev,why:ev?`${ev.n} ${ev.t>n?'발표 앞둠':'발표 직후'}`:'2시간 내 큰 발표 없음'}];
   const all=c.every(x=>x.ok===true),st=big===0?0:all?side:0;
+  const price=S.A?S.A.price:null,at=k15&&k15.length>20?atrArr(k15).pop():null,tp=st&&price&&at?ltSLTP(price,at,st):null;
+  const hasPos=(+$('#size').value||+$('#margin').value)>0,ps=S.side==='long'?1:-1;
+  const conf=hasPos&&big&&big===-ps?`보유 ${ps>0?'롱':'숏'}이 큰 흐름(1시간·4시간 ${big>0?'상승':'하락'})과 반대입니다. 손절을 짧게 잡거나 정리를 검토하세요`:null;
   const fail=c.find(x=>x.ok!==true);
-  return {st,side,c,why:st?`${c.map(x=>x.why).slice(0,2).join(' · ')}`:big===0?`큰 흐름이 엇갈려 쉬기 (${c[0].why})`:fail?`${side>0?'롱':'숏'} 후보 · ${fail.why}`:''}}
+  return {st,side,c,price,tp,conf,big,ps,why:st?`${c.map(x=>x.why).slice(0,2).join(' · ')}`:big===0?`큰 흐름이 엇갈려 쉬기 (${c[0].why})`:fail?`${side>0?'롱':'숏'} 후보 · ${fail.why}`:''}}
 const BT={};
+function atrArr(K,n=14){const a=new Array(K.length).fill(0);let v=0;for(let i=0;i<K.length;i++){const k=K[i],tr=i?Math.max(k.h-k.l,Math.abs(k.h-K[i-1].c),Math.abs(k.l-K[i-1].c)):k.h-k.l;v=i<n?(v*i+tr)/(i+1):(v*(n-1)+tr)/n;a[i]=v}return a}
+// 손절 = 진입가 ∓ 15분 ATR×1.5 (최소 0.3%), 목표 = 손절 폭의 2배
+const ltSLTP=(p,atr,side)=>{const d=Math.max(atr*1.5,p*0.003);return {sl:p-d*side,tp:p+2*d*side,d}};
 async function ltBT(){const sym=S.sym,key=sym;if(BT[key]&&Date.now()-BT[key].at<30*6e4)return;BT[key]={at:Date.now(),busy:1};
-  const kb=async(iv,lim)=>{try{const j=await getJ(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${iv}&limit=${lim}`);return j.map(r=>({t:+r[0],h:+r[2],l:+r[3],c:+r[4]}))}catch(_){const j=await getJ(`https://www.okx.com/api/v5/market/candles?instId=${sym.replace('USDT','')}-USDT-SWAP&bar=${OKB[iv]}&limit=300`);return j.data.map(r=>({t:+r[0],h:+r[2],l:+r[3],c:+r[4]})).sort((a,b)=>a.t-b.t)}};
-  try{const [a,b,c]=await Promise.all([kb('15m',1000),kb('1h',600),kb('4h',600)]);
-    const s1=trSeries(b),s4=trSeries(c),R=rsiArr(a.map(x=>x.c)),H=16;let j1=0,j4=0,prev=0;const res={1:[],[-1]:[]};
+  const map=j=>j.map(r=>({t:+r[0],h:+r[2],l:+r[3],c:+r[4]}));
+  const kb=async(iv,lim,pages=1)=>{try{let out=[],end='';for(let pg=0;pg<pages;pg++){const j=await getJ(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${iv}&limit=${lim}${end}`);if(!j.length)break;out=map(j).concat(out);end=`&endTime=${+j[0][0]-1}`}return out}
+    catch(_){const j=await getJ(`https://www.okx.com/api/v5/market/candles?instId=${sym.replace('USDT','')}-USDT-SWAP&bar=${OKB[iv]}&limit=300`);return j.data.map(r=>({t:+r[0],h:+r[2],l:+r[3],c:+r[4]})).sort((a,b)=>a.t-b.t)}};
+  try{const [a,b,c]=await Promise.all([kb('15m',1000,3),kb('1h',1000),kb('4h',800)]);
+    const s1=trSeries(b),s4=trSeries(c),R=rsiArr(a.map(x=>x.c)),AT=atrArr(a),MAXH=96;let j1=0,j4=0,on=0;const res={1:[],[-1]:[]};
     for(let i=30;i<a.length;i++){const tc=a[i].t+9e5;while(j1+1<b.length&&b[j1+1].t+36e5<=tc)j1++;while(j4+1<c.length&&c[j4+1].t+144e5<=tc)j4++;
-      if(b[j1].t+36e5>tc||c[j4].t+144e5>tc){prev=0;continue}
-      const big=s1[j1]===1&&s4[j4]===1?1:s1[j1]===-1&&s4[j4]===-1?-1:0;const sg=big>0&&R[i]<=45?1:big<0&&R[i]>=55?-1:0;
-      if(sg&&sg!==prev&&i+H<a.length)res[sg].push((a[i+H].c/a[i].c-1)*sg*100);prev=sg}
-    const sum=v=>({n:v.length,w:v.length?v.filter(x=>x>0).length/v.length*100:0,avg:v.length?v.reduce((x,y)=>x+y,0)/v.length:0});
+      if(b[j1].t+36e5>tc||c[j4].t+144e5>tc){on=0;continue}
+      const big=s1[j1]===1&&s4[j4]===1?1:s1[j1]===-1&&s4[j4]===-1?-1:0;
+      const nx=big===0?0:on===big?((big>0?R[i]<55:R[i]>45)?big:0):((big>0?R[i]<=45:R[i]>=55)?big:0);
+      if(nx&&nx!==on&&i+1<a.length){const sd=nx,e=a[i].c,{sl,tp,d}=ltSLTP(e,AT[i],sd);let rr=null;
+        for(let k=i+1;k<a.length&&k<=i+MAXH;k++){const x=a[k],hitS=sd>0?x.l<=sl:x.h>=sl,hitT=sd>0?x.h>=tp:x.l<=tp;if(hitS){rr=-1;break}if(hitT){rr=2;break}
+          if(k===i+MAXH)rr=(x.c-e)*sd/d}
+        if(rr!=null)res[sd].push(rr)}
+      on=nx}
+    const sum=v=>({n:v.length,w:v.length?v.filter(x=>x>=2).length/v.length*100:0,avg:v.length?v.reduce((x,y)=>x+y,0)/v.length:0});
     BT[key]={at:Date.now(),days:Math.round((a[a.length-1].t-a[0].t)/864e5),L:sum(res[1]),S:sum(res[-1])}}catch(_){BT[key]={at:Date.now()-25*6e4,err:1}}
   if(sym===S.sym)ltRender()}
 function ltRender(){const el=$('#light');if(!el)return;const r=ltEval();if(!r){el.hidden=true;return}el.hidden=false;
   el.className='light'+(r.st>0?' L':r.st<0?' S':'');
   const title=r.st>0?'롱 자리':r.st<0?'숏 자리':'쉬기';
   const b=BT[S.sym];let bt='';
-  if(b&&b.L){const f=(x,nm)=>x.n?`${nm} ${x.n}번 · 4시간 뒤 맞음 <b style="color:${x.w>=55?'var(--up)':x.w<45?'var(--dn)':'var(--ink)'}">${x.w.toFixed(0)}%</b> · 평균 ${x.avg>0?'+':''}${x.avg.toFixed(2)}%`:`${nm} 0번`;
-    bt=`<div class="bt">지난 ${b.days}일 검증: ${f(b.L,'롱 자리')} / ${f(b.S,'숏 자리')}</div>`}
+  if(b&&b.L){const f=(x,nm)=>x.n?`${nm} ${x.n}번 · 목표 먼저 <b style="color:${x.w>=40?'var(--up)':x.w<30?'var(--dn)':'var(--ink)'}">${x.w.toFixed(0)}%</b> · 평균 <b style="color:${x.avg>0?'var(--up)':'var(--dn)'}">${x.avg>0?'+':''}${x.avg.toFixed(2)}R</b>`:`${nm} 0번`;
+    bt=`<div class="bt">지난 ${b.days}일 검증 (손익비 1:2, 33% 넘으면 이익)<br>${f(b.L,'롱')} / ${f(b.S,'숏')}</div>`}
   else if(b&&b.err)bt='<div class="bt">과거 검증 자료를 불러오지 못했습니다.</div>';else bt='<div class="bt">과거 검증 계산 중…</div>';
   el.innerHTML=`<div class="hd"><span class="bulb"></span><div><div class="t" style="color:${r.st>0?'var(--up)':r.st<0?'var(--dn)':'var(--ink)'}">진입 신호등 · ${title}</div><div class="why">${r.why}</div></div></div>
-  <div class="cks">${r.c.map(x=>`<div class="ck ${x.ok===true?'y':x.ok===false?'n':'u'}"><b>${x.ok===true?'✓':x.ok===false?'✗':'·'}</b>${x.n}</div>`).join('')}</div>${bt}`;
-  S.ltOn=r.st;if(r.c.some(x=>x.ok===null))return;const now=Date.now(),N=S.ltN||(S.ltN={});
+  <div class="cks">${r.c.map(x=>`<div class="ck ${x.ok===true?'y':x.ok===false?'n':'u'}"><b>${x.ok===true?'✓':x.ok===false?'✗':'·'}</b>${x.n}</div>`).join('')}</div>${r.st&&r.tp?`<div class="plan">손절 <b style="color:var(--dn)">${fmt(r.tp.sl)}</b> (${pct((r.tp.sl/r.price-1)*100)}) · 목표 <b style="color:var(--up)">${fmt(r.tp.tp)}</b> (${pct((r.tp.tp/r.price-1)*100)}) · 손익비 1:2</div>`:''}${r.conf?`<div class="conf">⚠ ${r.conf}</div>`:''}${bt}`;
+  S.ltOn=r.st;if(r.c.some(x=>x.ok===null))return;
+  {const C=S.cfN||(S.cfN={}),now0=Date.now(),k=r.conf?S.sym+r.ps:'';if(k!==C.k){C.k=k;C.t=now0}
+   if(k&&now0-C.t>=5*6e4&&(C.sent!==k||now0-C.last>=30*6e4)&&AL.lt){C.sent=k;C.last=now0;notify(`${S.sym.replace('USDT','')} 보유 포지션 주의`,r.conf)}}const now=Date.now(),N=S.ltN||(S.ltN={});
   if(N.sym!==S.sym){N.sym=S.sym;N.cand=r.st;N.candT=now;N.sent=r.st;N.lastT=0}
   if(r.st!==N.cand){N.cand=r.st;N.candT=now}
   if(N.cand!==N.sent&&now-N.candT>=5*6e4&&now-N.lastT>=30*6e4){const pv=N.sent,cn=S.sym.replace('USDT','');N.sent=N.cand;N.lastT=now;
-    if(AL.lt){if(N.cand)notify(`${cn} 신호등 ${N.cand>0?'🟢 롱 자리':'🔴 숏 자리'}`,r.c.map(x=>x.why).join(' · ')+' · 5분 유지 확인됨');else if(pv)notify(`${cn} 신호등 꺼짐 (${pv>0?'롱':'숏'} → 쉬기)`,r.why+' · 들고 있다면 익절·손절을 점검하세요')}}
+    if(AL.lt){if(N.cand)notify(`${cn} 신호등 ${N.cand>0?'🟢 롱 자리':'🔴 숏 자리'}`,(r.tp?`손절 ${fmt(r.tp.sl)} · 목표 ${fmt(r.tp.tp)} · `:'')+r.c.map(x=>x.why).join(' · ')+' · 5분 유지 확인됨');else if(pv)notify(`${cn} 신호등 꺼짐 (${pv>0?'롱':'숏'} → 쉬기)`,r.why+' · 들고 있다면 익절·손절을 점검하세요')}}
 }
 $('#mtf').addEventListener('click',e=>{const b=e.target.closest('button[data-tf]');if(!b||b.dataset.tf===S.tf)return;const t=$(`#tfSeg button[data-v="${b.dataset.tf}"]`);if(t)t.click()});
-// ===== 큰손 체결 =====
-const WH={};try{const q=JSON.parse(localStorage.getItem('lv-wh')||'{}');for(const k in q)if(Array.isArray(q[k]))WH[k]=q[k]}catch(_){}
-let whT=0;const whSave=()=>{try{const c=Date.now()-864e5;for(const k in WH)WH[k]=WH[k].filter(x=>x.t>c).slice(-600);localStorage.setItem('lv-wh',JSON.stringify(WH))}catch(_){}};
-const whThr=sym=>sym==='BTCUSDT'?5e5:2e5;let WB=null;
-function whFeed(sym,t,p,usd,side){if(!(usd>0))return;if(WB&&WB.sym===sym&&WB.t===t&&WB.side===side){WB.usd+=usd;WB.pv+=p*usd;return}whFlush();WB={sym,t,side,usd,pv:p*usd}}
-function whFlush(){const b=WB;WB=null;if(!b||b.usd<whThr(b.sym))return;const a=WH[b.sym]=WH[b.sym]||[];a.push({t:b.t,p:b.pv/b.usd,usd:b.usd,side:b.side});if(a.length>800)a.splice(0,a.length-600);if(Date.now()-whT>15000){whT=Date.now();whSave()}tick(null)}
-setInterval(whFlush,700);
-function whLine(){if(!S.live)return '';const L=WH[S.sym]||[],n=Date.now(),sm=sd=>L.reduce((a,z)=>a+(n-z.t<=36e5&&z.side===sd?z.usd:0),0);
-  return `<br><span style="color:var(--mute)">큰손 체결 (${usdS(whThr(S.sym))}↑)</span> 1시간 <b style="color:#00d1ff">매수 ${usdS(sm('buy'))}</b> · <b style="color:#ff9f1c">매도 ${usdS(sm('sell'))}</b>`}
-addEventListener('pagehide',whSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)whSave()});
 
 // ===== 경제 일정 =====
 const CAL={ev:[],at:0};
@@ -880,7 +886,7 @@ const restore=()=>{
   if(SV.sym)S.sym=SV.sym;if(SV.tf&&TF[SV.tf])S.tf=SV.tf==='1y'?'1M':SV.tf;if(SV.side)S.side=SV.side;if(SV.lev)S.lev=+SV.lev;
   [['#symSeg',S.sym],['#tfSeg',S.tf],['#sideSeg',S.side]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
   $('#lev').value=S.lev;$('#levVal').textContent=S.lev+'배';
-  S.bb=SV.bb??true;S.ha=!!SV.ha;S.fib=SV.fib??true;S.st=SV.st??true;S.macd=SV.macd??true;S.srsi=SV.m40?(SV.srsi??false):false;S.oiOn=SV.oiOn??true;S.lqOn=SV.lqOn??true;S.whOn=SV.whOn??true;S.vpOn=SV.vpOn??true;S.dvOn=SV.dvOn??true;S.evOn=SV.evOn??true;togSync();
+  S.bb=SV.bb??true;S.ha=!!SV.ha;S.fib=SV.fib??true;S.st=SV.st??true;S.macd=SV.macd??true;S.srsi=SV.m40?(SV.srsi??false):false;S.oiOn=SV.oiOn??true;S.lqOn=SV.lqOn??true;S.vpOn=SV.vpOn??true;S.dvOn=SV.dvOn??true;S.evOn=SV.evOn??true;togSync();
   if(SV.margin)$('#margin').value=SV.margin;
   return !applyPos(S.sym);
 };
