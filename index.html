@@ -67,14 +67,19 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px}
 @media(max-width:700px){.chartcard{padding:8px;height:calc(100svh - 10px)}.main{gap:14px}}
 .legend{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-bottom:8px;font-variant-numeric:tabular-nums}
-.tools{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;margin-bottom:6px;align-items:center}
+.tfrow{position:relative;display:flex;align-items:flex-start;gap:6px;flex:none;max-width:100%}
+.tfrow .tfbar{flex:0 1 auto;min-width:0}
+.gear{flex:none;width:34px;height:32px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.gear[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.tools{position:absolute;right:0;top:38px;z-index:30;display:flex;flex-wrap:wrap;gap:6px;width:min(300px,calc(100vw - 48px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tools[hidden]{display:none}
+.tools .ttl{width:100%;font-size:11.5px;color:var(--mute);margin-bottom:2px}
 .zoom{display:flex;gap:6px;margin-left:auto;align-items:center}
 .zoom .tog{min-width:30px;font-size:13px;padding:2px 8px}
 .zhint{font-size:12px;color:var(--mute);margin:0 0 4px}
 .fig svg{cursor:grab}
 .tog{font:inherit;font-size:11.5px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 9px;min-height:26px;white-space:nowrap;flex:none;cursor:pointer}
 .tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.hanote{font-size:12px;color:var(--mute);margin:0 0 4px}
 .legend span{flex:none}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
 .ohlc{color:var(--ink);font-size:12px;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;margin-bottom:4px}
@@ -139,8 +144,11 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
 
   <div class="main">
     <section class="card chartcard" id="chartcard">
+      <div class="tfrow">
       <div class="seg chips tfbar" id="tfSeg"><button data-v="5m" aria-pressed="false">5분</button><button data-v="15m" aria-pressed="false">15분</button><button data-v="1h" aria-pressed="false">1시간</button><button data-v="2h" aria-pressed="false">2시간</button><button data-v="4h" aria-pressed="true">4시간</button><button data-v="1d" aria-pressed="false">일봉</button><button data-v="3d" aria-pressed="false">3일봉</button><button data-v="1w" aria-pressed="false">주봉</button><button data-v="1M" aria-pressed="false">월봉</button><button data-v="1y" aria-pressed="false">연봉</button></div>
-      <div class="tools"><button class="tog" id="bbTog" aria-pressed="false">볼린저밴드</button><button class="tog" id="haTog" aria-pressed="false">하이킨아시</button><button class="tog" id="fibTog" aria-pressed="false">피보나치</button><button class="tog" id="stTog" aria-pressed="false">슈퍼트렌드</button><button class="tog" id="macdTog" aria-pressed="false">MACD</button><button class="tog" id="srsiTog" aria-pressed="false">스토캐스틱 RSI</button><button class="tog" id="oiTog" aria-pressed="false">미결제약정</button><button class="tog" id="lqTog" aria-pressed="false">실제 청산</button></div>
+        <button class="gear" id="gear" aria-label="지표 설정" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <div class="tools" id="tools" hidden><div class="ttl">차트에 표시할 지표</div><button class="tog" id="bbTog" aria-pressed="false">볼린저밴드</button><button class="tog" id="haTog" aria-pressed="false">하이킨아시</button><button class="tog" id="fibTog" aria-pressed="false">피보나치</button><button class="tog" id="stTog" aria-pressed="false">슈퍼트렌드</button><button class="tog" id="macdTog" aria-pressed="false">MACD</button><button class="tog" id="srsiTog" aria-pressed="false">스토캐스틱 RSI</button><button class="tog" id="oiTog" aria-pressed="false">미결제약정</button><button class="tog" id="lqTog" aria-pressed="false">실제 청산</button></div>
+      </div>
       <div class="legend">
         <span><i style="background:var(--e20)"></i>EMA 20</span>
         <span><i style="background:var(--e50)"></i>EMA 50</span>
@@ -152,7 +160,6 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
       </div>
       <div class="ohlc" id="ohlc"></div>
       <div class="ohlc" id="lqBar" style="white-space:normal;line-height:1.4"></div>
-      <p class="hanote" id="haNote" hidden>하이킨아시는 봉 모양만 바꿉니다. 위 숫자와 모든 분석은 실제 가격 기준입니다.</p>
       <div class="fig" id="fig"><svg id="svg"></svg></div>
     </section>
 
@@ -196,7 +203,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>실제 청산 (동그라미)</h3><p>거래소에서 실제로 강제 청산된 주문입니다. 빨간 원은 롱 청산, 초록 원은 숏 청산이고 클수록 금액이 큽니다. 한쪽 청산이 몰린 뒤에는 반등이나 되돌림이 자주 나옵니다. 바이낸스는 1초에 가장 큰 1건만 알려줘서 합계가 실제보다 적게 잡힙니다. OKX는 앱을 켤 때 최근 내역도 불러옵니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 38 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 39 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산 구간은 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -700,7 +707,9 @@ const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.close
 seg('#exSeg','ex',()=>{save();load(false)});seg('#symSeg','sym',()=>{const had=applyPos(S.sym);if(!had){$('#margin').value=''}load(!had)});seg('#tfSeg','tf',()=>{save();load(false)});seg('#sideSeg','side',position);
 $('#refresh').addEventListener('click',()=>load(false));
 const TG=[['bbTog','bb'],['haTog','ha'],['fibTog','fib'],['stTog','st'],['macdTog','macd'],['srsiTog','srsi'],['oiTog','oiOn'],['lqTog','lqOn']];
-const togSync=()=>{TG.forEach(([id,k])=>$('#'+id).setAttribute('aria-pressed',!!S[k]));$('#bbLeg').hidden=!S.bb;$('#haNote').hidden=!S.ha;$('#fig').style.setProperty('--xp',((S.macd?1:0)+(S.srsi?1:0))*106+'px')};
+const togSync=()=>{TG.forEach(([id,k])=>$('#'+id).setAttribute('aria-pressed',!!S[k]));$('#bbLeg').hidden=!S.bb;$('#fig').style.setProperty('--xp',((S.macd?1:0)+(S.srsi?1:0))*106+'px')};
+{const g=$('#gear'),t=$('#tools');g.addEventListener('click',e=>{e.stopPropagation();t.hidden=!t.hidden;g.setAttribute('aria-expanded',!t.hidden)});
+ document.addEventListener('click',e=>{if(!t.hidden&&!t.contains(e.target)&&e.target!==g){t.hidden=true;g.setAttribute('aria-expanded','false')}})}
 TG.forEach(([id,k])=>$('#'+id).addEventListener('click',()=>{S[k]=!S[k];togSync();save();draw()}));
 $('#lev').addEventListener('input',e=>{S.lev=+e.target.value;$('#levVal').textContent=S.lev+'배';position()});
 $('#entry').addEventListener('input',position);$('#margin').addEventListener('input',position);$('#size').addEventListener('input',position);$('#real').addEventListener('input',position);$('#bal').addEventListener('input',position);seg('#modeSeg','mode',position);
