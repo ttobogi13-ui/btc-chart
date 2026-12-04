@@ -66,6 +66,9 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .light .ck{font-size:11px;text-align:center;border:1px solid var(--line);border-radius:7px;padding:4px 2px;line-height:1.3}
 .light .ck b{display:block;font-size:14px}.light .ck.y b{color:var(--up)}.light .ck.n b{color:var(--dn)}.light .ck.u{color:var(--mute)}
 .light .bt{font-size:11px;color:var(--mute);margin-top:7px;line-height:1.5}
+.folded .fb{display:none!important}
+.fh{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.car{color:var(--mute);font-size:11px;font-weight:500;margin-left:6px;white-space:nowrap}
 .cal{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:11.5px;line-height:1.55;background:var(--panel)}
 .cal .ev{display:flex;justify-content:space-between;gap:8px}.cal .ev b{font-weight:700}.cal .ev span{color:var(--mute);white-space:nowrap}
 .cal .ev.soon b{color:var(--warn)}
@@ -181,8 +184,8 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
 
     <aside class="card">
       <div class="verdict" id="verdict"></div>
-      <h2>진입 전 점검</h2>
-      <ul class="sig" id="sig"></ul>
+      <div id="sigBox"><h2 class="fh" data-fold="sig">진입 전 점검<span class="car"></span></h2>
+      <ul class="sig fb" id="sig"></ul></div>
       <div class="calc">
         <h2 style="display:flex;justify-content:space-between;align-items:center">내 포지션 점검 <span style="display:flex;gap:6px"><button class="btn" id="okxBtn" style="font-size:11px;min-height:26px;padding:2px 10px;font-weight:700">OKX 연동</button><button class="btn" id="posClear" style="font-size:11px;min-height:26px;padding:2px 10px;font-weight:400">입력 지우기</button></span></h2>
         <div class="okxf" id="okxForm" hidden>
@@ -207,20 +210,22 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
         <p class="note" style="color:var(--mute)" id="posSaved">입력값은 이 휴대폰에 자동 저장되어 앱을 다시 열어도 남아 있습니다. BTC와 ETH는 따로 저장됩니다.</p>
       </div>
       <div class="calc alr" id="alr">
-        <h2 style="display:flex;justify-content:space-between;align-items:center">가격 알림 <button class="btn" id="alOn" style="font-size:11px;min-height:26px;padding:2px 10px;font-weight:700">알림 켜기</button></h2>
+        <h2 class="fh" data-fold="alr" style="display:flex;justify-content:space-between;align-items:center"><span>가격 알림<span class="car"></span></span><button class="btn" id="alOn" style="font-size:11px;min-height:26px;padding:2px 10px;font-weight:700">알림 켜기</button></h2>
+        <div class="fb">
         <div class="chk"><label><input type="checkbox" id="alSl">손절가 도달</label><label><input type="checkbox" id="alLiq">청산가 2% 근접</label><label><input type="checkbox" id="alSr">지지·저항 돌파</label><label><input type="checkbox" id="alEv">주요 일정 30분 전</label><label><input type="checkbox" id="alDv">다이버전스</label><label><input type="checkbox" id="alLt">신호등 켜짐·꺼짐</label></div>
         <div class="row"><label for="alP">알림 가격</label><input type="number" id="alP" inputmode="decimal" placeholder="예: 95000"><button class="btn" id="alHy">차트 선택값</button><button class="btn" id="alAdd" style="font-weight:700">추가</button></div>
         <ul id="alList"></ul>
         <div class="log" id="alLog"></div>
         <p class="note" style="color:var(--mute)" id="alNote">앱이 열려 있거나 방금 내려둔 동안만 울립니다. 앱을 완전히 닫거나 화면이 오래 꺼져 있으면 휴대폰이 앱을 멈춰 알림이 오지 않습니다. 지금 보고 있는 코인 기준으로 확인합니다.</p>
+        </div>
       </div>
     </aside>
   </div>
 </div></div>
 
 <div class="band" style="padding-top:0"><div class="wrap">
-  <h2>차트 읽는 법</h2>
-  <div class="guide">
+  <div id="guideBox"><h2 class="fh" data-fold="guide">차트 읽는 법<span class="car"></span></h2>
+  <div class="guide fb">
     <div><h3>추세</h3><p>종가가 EMA 50, EMA 200 위에 있고 두 선이 위를 향하면 상승 추세입니다. 선들이 엉켜 있으면 횡보로 보고 배율을 낮춥니다.</p></div>
     <div><h3>지지와 저항</h3><p>최근 고점과 저점이 여러 번 모인 가격대입니다. 터치 횟수가 많을수록 굵게 표시됩니다. 손절은 지지선 바로 아래에 둡니다.</p></div>
     <div><h3>롱 스퀴즈와 숏 스퀴즈</h3><p>한쪽 포지션이 너무 몰린 상태에서 가격이 반대로 움직이면 청산이 줄줄이 터지며 움직임이 커지는 현상입니다. 롱 스퀴즈는 롱 쏠림, 높은 펀딩비, 늘어나는 미결제약정, 최근 1시간 롱 청산 몰림이 겹칠 때 위험합니다. 숏 스퀴즈는 그 반대입니다. 점검표는 이 네 조건 중 몇 개가 맞는지로 위험을 표시합니다.</p></div>
@@ -232,7 +237,8 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>경제 일정</h3><p>미국 CPI, FOMC 같은 큰 발표 전후에는 위아래로 크게 흔들려 손절과 청산이 동시에 터지기 쉽습니다. 발표 30분 전에는 배율을 낮추거나 진입을 미루세요. 차트에는 세로 점선으로 표시됩니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 50 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  </div>
+  <p class="foot">버전 51 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -249,7 +255,8 @@ const OIP=new Set(['5m','15m','1h','2h','4h','1d']);
 const TFN={"5m": "5분", "15m": "15분", "1h": "1시간", "2h": "2시간", "4h": "4시간", "1d": "일봉", "3d": "3일봉", "1w": "주봉", "1M": "월봉", "1y": "연봉"};
 const dl=t=>{const d=new Date(t),p2=n=>String(n).padStart(2,'0');if(S.tf==='1y')return d.getFullYear()+'년';if(S.tf==='1M')return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`;if(TF[S.tf]>=864e5)return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;return `${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 let SV={};try{SV=JSON.parse(localStorage.getItem('lv-check')||'{}')}catch(e){}
-const save=()=>{try{SV.ex=S.ex;SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,size:$('#size').value,mode:S.mode,bal:$('#bal').value,real:$('#real').value};localStorage.setItem('lv-check',JSON.stringify({m40:1,al:SV.al,ex:S.ex,pos:SV.pos,bb:S.bb,ha:S.ha,fib:S.fib,st:S.st,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,lqOn:S.lqOn,whOn:S.whOn,vpOn:S.vpOn,dvOn:S.dvOn,evOn:S.evOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value}))}catch(e){}};
+SV.fold=SV.fold||{cal:true,alr:true,guide:true};
+const save=()=>{try{SV.ex=S.ex;SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,size:$('#size').value,mode:S.mode,bal:$('#bal').value,real:$('#real').value};localStorage.setItem('lv-check',JSON.stringify({m40:1,fold:SV.fold,al:SV.al,ex:S.ex,pos:SV.pos,bb:S.bb,ha:S.ha,fib:S.fib,st:S.st,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,lqOn:S.lqOn,whOn:S.whOn,vpOn:S.vpOn,dvOn:S.dvOn,evOn:S.evOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value}))}catch(e){}};
 const S={ex:'binance',mode:'iso',sym:'BTCUSDT',tf:'4h',live:false,k:[],oi:[],ls:null,fund:null,side:'long',lev:5,entry:null,hover:null,A:null,at:null};
 const fmt=(n,d)=>{if(d===undefined)d=n>=1000?0:2;return n.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d})};
 const pct=(n,d=2)=>(n>0?'+':'')+n.toFixed(d)+'%';
@@ -589,7 +596,7 @@ function mtfSum(){if(!S.live)return null;const m=mtfCur(),v=MTF.map(t=>m[t]);if(
   return {up,dn,fl,al,dir,msg,v}}
 function mtfRender(){const el=$('#mtf');const sm=mtfSum();if(!S.live){el.hidden=true;return}el.hidden=false;const m=mtfCur(),nm={'15m':'15분','1h':'1시간','2h':'2시간','4h':'4시간'};
   const hd=sm?(sm.al?`<b style="color:${sm.dir>0?'var(--up)':'var(--dn)'}">정렬됨 · ${sm.dir>0?'상승':'하락'}</b>`:`<b style="color:var(--warn)">엇갈림 · 상승 ${sm.up} · 횡보 ${sm.fl} · 하락 ${sm.dn}</b>`):'<span style="color:var(--mute)">불러오는 중…</span>';
-  el.innerHTML=`<div class="top"><b>추세 정렬</b>${hd}</div><div class="cells">${MTF.map(t=>{const d=m[t],c=d==null?'':d>0?'u':d<0?'d':'s';return `<button data-tf="${t}" class="${c}${t===S.tf?' cur':''}"><b>${d==null?'·':d>0?'↑':d<0?'↓':'→'}</b>${nm[t]}${t===S.tf?'<small>보는 중</small>':''}</button>`}).join('')}</div>${sm?`<div class="msg" style="color:${sm.al?(sm.dir>0?'var(--up)':'var(--dn)'):'var(--warn)'}">${sm.msg}</div>`:''}`}
+  el.classList.toggle('folded',!!SV.fold.mtf);el.innerHTML=`<div class="top fh" data-fold="mtf"><b>추세 정렬<span class="car">${SV.fold.mtf?'▸ 펼치기':'▾'}</span></b>${hd}</div><div class="cells fb">${MTF.map(t=>{const d=m[t],c=d==null?'':d>0?'u':d<0?'d':'s';return `<button data-tf="${t}" class="${c}${t===S.tf?' cur':''}"><b>${d==null?'·':d>0?'↑':d<0?'↓':'→'}</b>${nm[t]}${t===S.tf?'<small>보는 중</small>':''}</button>`}).join('')}</div>${sm?`<div class="msg fb" style="color:${sm.al?(sm.dir>0?'var(--up)':'var(--dn)'):'var(--warn)'}">${sm.msg}</div>`:''}`}
 // ===== 진입 신호등 =====
 function trSeries(K){const C=K.map(x=>x.c),N=C.length,e50=ema(C,50),e200=ema(C,200),out=new Array(N).fill(0);
   let atr=0,fu=0,fl=0,dir=1;for(let i=0;i<N;i++){const k=K[i],tr=i?Math.max(k.h-k.l,Math.abs(k.h-C[i-1]),Math.abs(k.l-C[i-1])):k.h-k.l;atr=i<10?(atr*i+tr)/(i+1):(atr*9+tr)/10;const md=(k.h+k.l)/2,ub=md+3*atr,lb=md-3*atr;if(i===0){fu=ub;fl=lb}else{fu=(ub<fu||C[i-1]>fu)?ub:fu;fl=(lb>fl||C[i-1]<fl)?lb:fl}if(dir===1&&C[i]<fl)dir=-1;else if(dir===-1&&C[i]>fu)dir=1;
@@ -663,8 +670,8 @@ const DOW='일월화수목금토';
 function rel(ms){const a=Math.abs(ms),d=Math.floor(a/864e5),h=Math.floor(a%864e5/36e5),m=Math.floor(a%36e5/6e4);return d?`${d}일 ${h}시간`:h?`${h}시간 ${m}분`:`${m}분`}
 function calRender(){const el=$('#cal');const n=Date.now(),up=CAL.ev.filter(e=>e.t>n-30*6e4&&e.t-n<7*864e5).slice(0,3);
   if(!S.evOn||!up.length){el.hidden=true;return}el.hidden=false;
-  el.innerHTML=`<div style="display:flex;justify-content:space-between"><b>📅 미국 주요 일정</b><span style="color:var(--mute);font-size:10.5px">${CAL.src==='ff'?'한국 시간':'FOMC만 표시 (일정 서버 연결 실패)'}</span></div>`+up.map(e=>{const d=new Date(e.t),df=e.t-n,soon=df<6*36e5;
-    return `<div class="ev${soon?' soon':''}"><b>${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${e.n}</b><span>${df>0?rel(df)+' 후':'발표됨 '+rel(df)+' 전'}</span></div>`}).join('')}
+  el.classList.toggle('folded',!!SV.fold.cal);el.innerHTML=`<div class="fh" data-fold="cal" style="display:flex;justify-content:space-between"><b>📅 미국 주요 일정<span class="car">${SV.fold.cal?'▸ 펼치기':'▾'}</span></b><span style="color:var(--mute);font-size:10.5px">${CAL.src==='ff'?'한국 시간':'FOMC만 표시 (일정 서버 연결 실패)'}</span></div>`+up.map((e,ix)=>{const d=new Date(e.t),df=e.t-n,soon=df<6*36e5;
+    return `<div class="ev${soon?' soon':''}${ix?' fb':''}"><b>${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${e.n}</b><span>${df>0?rel(df)+' 후':'발표됨 '+rel(df)+' 전'}</span></div>`}).join('')}
 setInterval(()=>{if(!CAL.ev.length)return;const n=Date.now();
   for(const e of CAL.ev){const df=e.t-n;
     if(AL.ev&&df>0&&df<=30*6e4&&!alFired['ev30'+e.t+e.n]){alFired['ev30'+e.t+e.n]=1;notify(`30분 후 ${e.n}`,`${new Date(e.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 발표 · 변동성 주의, 배율을 낮추세요`)}
@@ -699,6 +706,10 @@ $('#okSave').addEventListener('click',async()=>{const o=okxKeys()||{},k={k:$('#o
   try{localStorage.setItem('lv-okx',JSON.stringify(k))}catch(_){}$('#okS').value='';$('#okP').value='';$('#okxForm').hidden=true;okxStat('연결 중…','');okxSync()});
 $('#okDel').addEventListener('click',()=>{try{localStorage.removeItem('lv-okx')}catch(_){}S.sync=null;$('#okK').value='';$('#okS').value='';$('#okP').value='';$('#okxForm').hidden=true;okxStat('연동을 해제했습니다. 키를 이 휴대폰에서 지웠습니다.','');position()});
 setInterval(()=>{if(!document.hidden&&okxKeys())okxSync()},20000);
+// ===== 접기/펼치기 =====
+function foldApply(){for(const [k,id] of [['sig','#sigBox'],['alr','#alr'],['guide','#guideBox']]){const e=$(id);if(!e)continue;e.classList.toggle('folded',!!SV.fold[k]);const c=e.querySelector('.car');if(c)c.textContent=SV.fold[k]?'▸ 펼치기':'▾'}}
+document.addEventListener('click',e=>{const h=e.target.closest('.fh');if(!h||e.target.closest('button,a,input'))return;const k=h.dataset.fold;SV.fold[k]=!SV.fold[k];save();foldApply();if(k==='mtf')mtfRender();if(k==='cal')calRender()});
+foldApply();
 function candleEnd(){const K=S.k;if(!K.length)return null;const t=K[K.length-1].t,d=new Date(t);
   if(S.tf==='1M')return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1);if(S.tf==='1y')return Date.UTC(d.getUTCFullYear()+1,0,1);return t+TF[S.tf]}
 function cdText(){const e=candleEnd();if(!e)return '';let r=Math.max(0,Math.floor((e-Date.now())/1000));const p2=n=>String(n).padStart(2,'0');
