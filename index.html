@@ -45,17 +45,6 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .seg button[aria-pressed=true]:hover{background:var(--ink)}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:12px}
 .kpi{background:var(--bg);padding:6px 8px;line-height:1.3}
-.mtf{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel)}
-.mtf .top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:5px;gap:8px}
-.mtf .cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.mtf button{font:inherit;color:var(--ink);font-size:11.5px;border:1px solid var(--line);border-radius:7px;background:transparent;padding:3px 2px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;min-height:30px}
-.mtf button b{font-size:16px;line-height:1}
-.mtf button small{color:var(--mute);font-size:10px}
-.mtf .u{background:rgba(46,189,133,.12);border-color:rgba(46,189,133,.55)}.mtf .u b{color:var(--up)}
-.mtf .d{background:rgba(246,70,93,.12);border-color:rgba(246,70,93,.55)}.mtf .d b{color:var(--dn)}
-.mtf .s{background:rgba(240,185,11,.08);border-color:rgba(240,185,11,.45)}.mtf .s b{color:var(--warn)}
-.mtf .cur{outline:2px solid var(--ink);outline-offset:-1px}
-.mtf .msg{font-size:11px;margin-top:5px;line-height:1.4}
 .cal{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:11.5px;line-height:1.55;background:var(--panel)}
 .cal .ev{display:flex;justify-content:space-between;gap:8px}.cal .ev b{font-weight:700}.cal .ev span{color:var(--mute);white-space:nowrap}
 .cal .ev.soon b{color:var(--warn)}
@@ -145,7 +134,6 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
   </div>
   <div id="installHelp" hidden style="margin-top:10px;background:var(--panel);border:1px solid var(--hi);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.6"></div>
   <div class="kpis" id="kpis"></div>
-  <div class="mtf" id="mtf" hidden></div>
   <div class="cal" id="cal" hidden></div>
 
   <div class="main">
@@ -220,7 +208,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>경제 일정</h3><p>미국 CPI, FOMC 같은 큰 발표 전후에는 위아래로 크게 흔들려 손절과 청산이 동시에 터지기 쉽습니다. 발표 30분 전에는 배율을 낮추거나 진입을 미루세요. 차트에는 세로 점선으로 표시됩니다.</p></div>
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
-  <p class="foot">버전 42 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 43 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>
@@ -294,7 +282,7 @@ async function load(reset){
   S.at=new Date();if(reset)S.entry=null;
   analyze();render();
   S.live?wsOpen():wsClose();
-  mtfLoad();if(Date.now()-CAL.at>6*36e5){CAL.at=Date.now();calLoad()}if(S.sync)okxApply();
+  if(Date.now()-CAL.at>6*36e5){CAL.at=Date.now();calLoad()}if(S.sync)okxApply();
 }
 
 function toYear(a){const m=new Map();for(const x of a){const y=new Date(x.t).getFullYear();const g=m.get(y);if(!g)m.set(y,{t:new Date(y,0,1).getTime(),o:x.o,h:x.h,l:x.l,c:x.c,v:x.v});else{g.h=Math.max(g.h,x.h);g.l=Math.min(g.l,x.l);g.c=x.c;g.v+=x.v}}return [...m.values()]}
@@ -375,7 +363,7 @@ function render(){
     ['거래량',A.vr.toFixed(2)+'배','','']
   ];
   $('#kpis').innerHTML=K.map(([l,v,x,c])=>`<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong>${x}</div>`).join('');
-  lqBarR();mtfRender();signals();draw();position();
+  lqBarR();signals();draw();position();
   {const n=N_(A),d=(A.dvs||[]).filter(v=>n-v.b<=4).sort((p_,q_)=>q_.b-p_.b)[0];if(d&&S.live&&AL.dv){const key='dv'+S.sym+S.tf+S.k[d.b].t;if(S.dvSeen===undefined)S.dvSeen=new Set();if(!S.dvSeen.has(key)){S.dvSeen.add(key);if(S.dvK===S.sym+S.tf)notify(`${S.sym.replace('USDT','')} ${TFN[S.tf]} ${d.bear?'약세':'강세'} 다이버전스`,d.bear?'가격 고점↑ RSI 고점↓ · 상승 힘 약화':'가격 저점↓ RSI 저점↑ · 하락 힘 약화')}}S.dvK=S.sym+S.tf}
 }
 
@@ -386,7 +374,6 @@ function signals(){
   const tr=A.trend==='상승'?['ok','상승 추세',`종가가 EMA 50·200 위, EMA 50 기울기 ${pct(A.s50*100)}`]:A.trend==='하락'?['bad','하락 추세','종가가 EMA 50·200 아래. 롱은 역추세 매매가 됩니다']:['warn','횡보 구간','이동평균선이 엉켜 방향성이 약합니다. 배율을 낮추세요'];
   L.push(tr);
   {const n=N_(A),d=(A.dvs||[]).filter(v=>n-v.b<=10).sort((p_,q_)=>q_.b-p_.b)[0];if(d)L.push(['warn',d.bear?'약세 다이버전스':'강세 다이버전스',d.bear?`${n-d.b}봉 전 가격은 고점을 높였지만 RSI는 낮아졌습니다. 상승 힘이 빠지는 중이라 추격 롱은 위험합니다`:`${n-d.b}봉 전 가격은 저점을 낮췄지만 RSI는 높아졌습니다. 하락 힘이 빠지는 중이라 추격 숏은 위험합니다`])}
-  {const m=mtfSum();if(m)L.push(m.al?[m.dir>0?'ok':'bad',`15분~4시간 추세 정렬 (${m.dir>0?'상승':'하락'})`,`네 봉이 모두 ${m.dir>0?'상승':'하락'} 방향입니다`]:['warn','타임프레임 엇갈림',m.msg])}
   {const n=N_(A),d=A.sdir[n];let f=0;for(let i=n;i>0&&A.sdir[i]===d;i--)f++;
    L.push(d===1?['ok','슈퍼트렌드 매수 구간',`${f}봉째 유지, 이탈 기준 ${fmt(A.st[n])}`]:['bad','슈퍼트렌드 매도 구간',`${f}봉째 유지, 돌파 기준 ${fmt(A.st[n])}`])}
   {const n=N_(A),h=A.mhist,cx=[1,2,3].some(j=>n-j>=0&&Math.sign(h[n-j+1])!==Math.sign(h[n-j]));
@@ -554,31 +541,6 @@ $('#alAdd').addEventListener('click',()=>{const p=+$('#alP').value,c=S.A&&S.A.pr
 $('#alList').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null)return;AL.list.splice(+i,1);alRender();save()});
 alRender();
 addEventListener('pagehide',lqSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)lqSave();else if(S.k.length&&S.live){analyze();render()}});
-// ===== 멀티 타임프레임 추세 정렬 =====
-const MTF=['15m','1h','2h','4h'];S.mtf={};
-function mtfTrend(K){if(!K||K.length<60)return null;const C=K.map(x=>x.c),N=C.length,p=C[N-1],e50=ema(C,50)[N-1],e200=ema(C,200)[N-1];
-  let atr=0,fu=0,fl=0,dir=1;for(let i=0;i<N;i++){const k=K[i],tr=i?Math.max(k.h-k.l,Math.abs(k.h-C[i-1]),Math.abs(k.l-C[i-1])):k.h-k.l;atr=i<10?(atr*i+tr)/(i+1):(atr*9+tr)/10;const md=(k.h+k.l)/2,ub=md+3*atr,lb=md-3*atr;if(i===0){fu=ub;fl=lb}else{fu=(ub<fu||C[i-1]>fu)?ub:fu;fl=(lb>fl||C[i-1]<fl)?lb:fl}if(dir===1&&C[i]<fl)dir=-1;else if(dir===-1&&C[i]>fu)dir=1}
-  const es=p>e50&&p>e200?1:p<e50&&p<e200?-1:0;return es===dir?dir:0}
-async function mtfLoad(){
-  if(!S.live){S.mtf={};mtfRender();return}const sym=S.sym,ex=S.ex,coin=sym.replace('USDT','');
-  const r=await Promise.all(MTF.map(async tf=>{if(tf===S.tf)return [tf,null];try{let k;
-    if(ex==='okx'){const j=await getJ(`https://www.okx.com/api/v5/market/candles?instId=${coin}-USDT-SWAP&bar=${OKB[tf]}&limit=300`);k=j.data.map(r=>({t:+r[0],h:+r[2],l:+r[3],c:+r[4]})).sort((a,b)=>a.t-b.t)}
-    else{const j=await getJ(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${tf}&limit=300`);k=j.map(r=>({t:+r[0],h:+r[2],l:+r[3],c:+r[4]}))}
-    return [tf,mtfTrend(k)]}catch(_){return [tf,null]}}));
-  if(sym!==S.sym||ex!==S.ex)return;S.mtf=Object.fromEntries(r);if(S.A){mtfRender();signals()}}
-function mtfCur(){const m={...S.mtf};if(S.live&&MTF.includes(S.tf))m[S.tf]=mtfTrend(S.k);return m}
-function mtfSum(){if(!S.live)return null;const m=mtfCur(),v=MTF.map(t=>m[t]);if(v.some(x=>x==null))return null;
-  const up=v.filter(x=>x>0).length,dn=v.filter(x=>x<0).length,fl=4-up-dn,al=up===4||dn===4,dir=up===4?1:dn===4?-1:0;
-  const big=v.slice(1),bigD=big.every(x=>x===1)?1:big.every(x=>x===-1)?-1:0;
-  const msg=al?(dir>0?'네 봉 모두 상승입니다. 롱 쪽이 유리한 구간입니다.':'네 봉 모두 하락입니다. 숏 쪽이 유리한 구간입니다.')
-    :bigD&&v[0]!==bigD?`큰 흐름(1·2·4시간)은 ${bigD>0?'상승':'하락'}인데 15분만 ${v[0]?'반대로 꺾였':'방향을 잃었'}습니다. ${bigD>0?'롱은 15분이 다시 ↑':'숏은 15분이 다시 ↓'}로 돌아설 때 진입하는 것이 안전합니다.`
-    :v[3]&&v[0]===v[3]&&v[0]?`15분과 4시간은 ${v[3]>0?'상승':'하락'}이지만 중간 봉이 엇갈립니다. 배율을 낮추세요.`
-    :'방향이 엇갈립니다. 배율을 낮추거나 정렬될 때까지 기다리세요.';
-  return {up,dn,fl,al,dir,msg,v}}
-function mtfRender(){const el=$('#mtf');const sm=mtfSum();if(!S.live){el.hidden=true;return}el.hidden=false;const m=mtfCur(),nm={'15m':'15분','1h':'1시간','2h':'2시간','4h':'4시간'};
-  const hd=sm?(sm.al?`<b style="color:${sm.dir>0?'var(--up)':'var(--dn)'}">정렬됨 · ${sm.dir>0?'상승':'하락'}</b>`:`<b style="color:var(--warn)">엇갈림 · 상승 ${sm.up} · 횡보 ${sm.fl} · 하락 ${sm.dn}</b>`):'<span style="color:var(--mute)">불러오는 중…</span>';
-  el.innerHTML=`<div class="top"><b>추세 정렬</b>${hd}</div><div class="cells">${MTF.map(t=>{const d=m[t],c=d==null?'':d>0?'u':d<0?'d':'s';return `<button data-tf="${t}" class="${c}${t===S.tf?' cur':''}"><b>${d==null?'·':d>0?'↑':d<0?'↓':'→'}</b>${nm[t]}${t===S.tf?'<small>보는 중</small>':''}</button>`}).join('')}</div>${sm?`<div class="msg" style="color:${sm.al?(sm.dir>0?'var(--up)':'var(--dn)'):'var(--warn)'}">${sm.msg}</div>`:''}`}
-$('#mtf').addEventListener('click',e=>{const b=e.target.closest('button[data-tf]');if(!b||b.dataset.tf===S.tf)return;const t=$(`#tfSeg button[data-v="${b.dataset.tf}"]`);if(t)t.click()});
 // ===== 큰손 체결 =====
 const WH={};try{const q=JSON.parse(localStorage.getItem('lv-wh')||'{}');for(const k in q)if(Array.isArray(q[k]))WH[k]=q[k]}catch(_){}
 let whT=0;const whSave=()=>{try{const c=Date.now()-864e5;for(const k in WH)WH[k]=WH[k].filter(x=>x.t>c).slice(-600);localStorage.setItem('lv-wh',JSON.stringify(WH))}catch(_){}};
