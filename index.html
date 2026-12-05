@@ -69,6 +69,9 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .light .conf{font-size:12.5px;margin-top:8px;padding:6px 8px;border-radius:7px;background:rgba(246,70,93,.12);border:1px solid rgba(246,70,93,.5);color:#ffb3bd;font-weight:700}
 .light .bt{font-size:11px;color:var(--mute);margin-top:7px;line-height:1.5}
 .folded .fb{display:none!important}
+#cmp table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}#cmp th{color:var(--mute);font-weight:500;font-size:10.5px;text-align:right;padding:3px 2px;border-bottom:1px solid var(--line)}#cmp th:first-child,#cmp td:first-child{text-align:left}
+#cmp td{padding:5px 2px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}#cmp td small{display:block;color:var(--mute);font-size:10px;line-height:1.35;font-weight:400}#cmp tr.best td{background:rgba(46,189,133,.08)}#cmp tr.few td{opacity:.55}
+#cmp .rg{font-size:12px;margin:2px 0 6px;line-height:1.5}#cmp .nt{font-size:10.5px;color:var(--mute);line-height:1.5;margin-top:6px}
 .fh{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .car{color:var(--mute);font-size:11px;font-weight:500;margin-left:6px;white-space:nowrap}
 .cal{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:11.5px;line-height:1.55;background:var(--panel)}
@@ -221,6 +224,9 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
         <p class="note" style="color:var(--mute)" id="alNote">앱이 열려 있거나 방금 내려둔 동안만 울립니다. 앱을 완전히 닫거나 화면이 오래 꺼져 있으면 휴대폰이 앱을 멈춰 알림이 오지 않습니다. 지금 보고 있는 코인 기준으로 확인합니다.</p>
         </div>
       </div>
+      <div class="calc" id="cmpBox"><h2 class="fh" data-fold="cmp">전략 비교 검증<span class="car"></span></h2>
+        <div class="fb" id="cmp"><p class="note" style="color:var(--mute)">계산 중…</p></div>
+      </div>
     </aside>
   </div>
 </div></div>
@@ -239,7 +245,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 53 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 54 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -396,7 +402,7 @@ function render(){
     ['거래량',A.vr.toFixed(2)+'배','','']
   ];
   $('#kpis').innerHTML=K.map(([l,v,x,c])=>`<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong>${x}</div>`).join('');
-  lqBarR();mtfRender();ltRender();signals();draw();position();
+  lqBarR();mtfRender();ltRender();cmpRender();signals();draw();position();
   {const n=N_(A),d=(A.dvs||[]).filter(v=>n-v.b<=4).sort((p_,q_)=>q_.b-p_.b)[0];if(d&&S.live&&AL.dv){const key='dv'+S.sym+S.tf+S.k[d.b].t;if(S.dvSeen===undefined)S.dvSeen=new Set();if(!S.dvSeen.has(key)){S.dvSeen.add(key);if(S.dvK===S.sym+S.tf)notify(`${S.sym.replace('USDT','')} ${TFN[S.tf]} ${d.bear?'약세':'강세'} 다이버전스`,d.bear?'가격 고점↑ RSI 고점↓ · 상승 힘 약화':'가격 저점↓ RSI 저점↑ · 하락 힘 약화')}}S.dvK=S.sym+S.tf}
 }
 
@@ -639,8 +645,52 @@ async function ltBT(){const sym=S.sym,key=sym;if(BT[key]&&Date.now()-BT[key].at<
         if(rr!=null)res[sd].push(rr)}
       on=nx}
     const sum=v=>({n:v.length,w:v.length?v.filter(x=>x>=2).length/v.length*100:0,avg:v.length?v.reduce((x,y)=>x+y,0)/v.length:0});
-    BT[key]={at:Date.now(),days:Math.round((a[a.length-1].t-a[0].t)/864e5),L:sum(res[1]),S:sum(res[-1])}}catch(_){BT[key]={at:Date.now()-25*6e4,err:1}}
+    BT[key]={at:Date.now(),days:Math.round((a[a.length-1].t-a[0].t)/864e5),L:sum(res[1]),S:sum(res[-1])};cmpRun(sym,a,b,c)}catch(_){BT[key]={at:Date.now()-25*6e4,err:1};CMP[sym]={err:1};cmpRender()}
   if(sym===S.sym)ltRender()}
+
+// ===== 전략 비교 검증 =====
+const CMP={};
+function stDir(K){const C=K.map(x=>x.c),out=[];let atr=0,fu=0,fl=0,dir=1;for(let i=0;i<K.length;i++){const k=K[i],tr=i?Math.max(k.h-k.l,Math.abs(k.h-C[i-1]),Math.abs(k.l-C[i-1])):k.h-k.l;atr=i<10?(atr*i+tr)/(i+1):(atr*9+tr)/10;const md=(k.h+k.l)/2,ub=md+3*atr,lb=md-3*atr;if(i===0){fu=ub;fl=lb}else{fu=(ub<fu||C[i-1]>fu)?ub:fu;fl=(lb>fl||C[i-1]<fl)?lb:fl}if(dir===1&&C[i]<fl)dir=-1;else if(dir===-1&&C[i]>fu)dir=1;out.push(dir)}return out}
+function cmpCalc(a,b,c,FR,LS){const N=a.length,C=a.map(x=>x.c),RS=rsiArr(C),AT=atrArr(a),s1=trSeries(b),s4=trSeries(c),d4=stDir(c),AT4=atrArr(c);
+  const big=new Array(N).fill(null),J4=new Array(N).fill(-1);let j1=0,j4=0,tb=0;
+  for(let i=0;i<N;i++){const tc=a[i].t+9e5;while(j1+1<b.length&&b[j1+1].t+36e5<=tc)j1++;while(j4+1<c.length&&c[j4+1].t+144e5<=tc)j4++;
+    if(b[j1].t+36e5>tc||c[j4].t+144e5>tc)continue;J4[i]=j4;big[i]=s1[j1]===1&&s4[j4]===1?1:s1[j1]===-1&&s4[j4]===-1?-1:0;if(big[i])tb++}
+  const L=96,HI=new Array(N).fill(null),LO=new Array(N).fill(null);for(let i=L;i<N;i++){let h=-Infinity,l=Infinity;for(let k=i-L;k<i;k++){if(a[k].h>h)h=a[k].h;if(a[k].l<l)l=a[k].l}HI[i]=h;LO[i]=l}
+  const UP=[],DN=[],WD=[];for(let i=0;i<N;i++){const q=C.slice(Math.max(0,i-19),i+1),m=q.reduce((x,v)=>x+v,0)/q.length,sd=Math.sqrt(q.reduce((x,v)=>x+(v-m)**2,0)/q.length);UP.push(m+2*sd);DN.push(m-2*sd);WD.push(4*sd/m)}
+  const at=(arr,t)=>{let v=null;for(const r of arr){if(r.t<=t)v=r.v;else break}return v};
+  const z=()=>new Array(N).fill(0),sg={};
+  {const q=sg.lt=z();let on=0;for(let i=30;i<N;i++){const g=big[i];if(g==null){on=0;continue}const nx=g===0?0:on===g?((g>0?RS[i]<55:RS[i]>45)?g:0):((g>0?RS[i]<=45:RS[i]>=55)?g:0);if(nx&&nx!==on)q[i]=nx;on=nx}}
+  {const A=sg.fa=z(),B=sg.fb=z(),G=sg.fc=z(),D=sg.fd=z();for(let i=L;i<N;i++){const h=HI[i],l=LO[i],x=a[i],up=x.l<=l,dn=x.h>=h;
+    A[i]=up&&!dn?1:dn&&!up?-1:0;B[i]=x.l<l&&C[i]>l?1:x.h>h&&C[i]<h?-1:0;G[i]=A[i]&&A[i]===big[i]?A[i]:0;
+    if(big[i]===1){const v=h-.618*(h-l);if(x.l<=v&&C[i]>v)D[i]=1}else if(big[i]===-1){const v=l+.618*(h-l);if(x.h>=v&&C[i]<v)D[i]=-1}}}
+  {const q=sg.br=z();let p=null;for(let i=L;i<N;i++){if(p&&(i>p.u||(p.sd>0?C[i]<p.v*.997:C[i]>p.v*1.003)))p=null;
+    if(p&&(p.sd>0?a[i].l<=p.v*1.001&&C[i]>p.v:a[i].h>=p.v*.999&&C[i]<p.v)){q[i]=p.sd;p=null;continue}
+    if(!p){if(C[i]>HI[i])p={v:HI[i],sd:1,u:i+16};else if(C[i]<LO[i])p={v:LO[i],sd:-1,u:i+16}}}}
+  {const q=sg.sq=z(),isq=new Array(N).fill(false);for(let i=L+20;i<N;i++){let m=Infinity;for(let k=i-L;k<i;k++)m=Math.min(m,WD[k]);isq[i]=WD[i]<=m}
+    let last=-99;for(let i=L+20;i<N;i++){if(isq[i])last=i;if(i-last<=6&&i>last){if(C[i]>UP[i]){q[i]=1;last=-99}else if(C[i]<DN[i]){q[i]=-1;last=-99}}}}
+  const st=sg.st=z(),stD=new Array(N).fill(0);for(let i=1;i<N;i++){const j=J4[i];if(j>0&&j!==J4[i-1]&&d4[j]!==d4[j-1]){st[i]=d4[j];stD[i]=AT4[j]*1.5}}
+  const nod=!FR.length&&!LS.length;{const q=sg.oh=z();for(let i=30;i<N;i++){const f=at(FR,a[i].t),l=at(LS,a[i].t),hot=nod||(f!=null&&f>=3e-4)||(l!=null&&l>=65),cold=nod||(f!=null&&f<=-5e-5)||(l!=null&&l<=40);
+    if(RS[i]>=75&&hot)q[i]=-1;else if(RS[i]<=25&&cold)q[i]=1}}
+  {const q=sg.kb=z();let day=-1,bh=0,bl=0,ok=0,done=0;for(let i=0;i<N;i++){const t=a[i].t,dd=Math.floor(t/864e5),m=t-dd*864e5;if(dd!==day){day=dd;bh=-Infinity;bl=Infinity;ok=0;done=0}
+    if(m<36e5){bh=Math.max(bh,a[i].h);bl=Math.min(bl,a[i].l);if(m===27e5)ok=1;continue}if(!ok||done)continue;if(C[i]>bh){q[i]=1;done=1}else if(C[i]<bl){q[i]=-1;done=1}}}
+  const sim=(sig,H,dd)=>{const out=[];let busy=-1;for(let i=0;i<N-1;i++){const sd=sig[i];if(!sd||i<=busy)continue;const e=C[i],d=Math.max(dd?dd[i]:AT[i]*1.5,e*.003),sl=e-d*sd,tp=e+2*d*sd;let r=null,k;
+    for(k=i+1;k<N&&k<=i+H;k++){const x=a[k];if(sd>0?x.l<=sl:x.h>=sl){r=-1;break}if(sd>0?x.h>=tp:x.l<=tp){r=2;break}}
+    if(r==null){if(k>i+H){k=i+H;r=(C[k]-e)*sd/d}else break}out.push(r-.001*e/d);busy=k}
+    const n=out.length,w=n?out.filter(x=>x>1.5).length/n*100:0,sum=out.reduce((x,y)=>x+y,0);return {n,w,avg:n?sum/n:0,sum}};
+  const LIST=[['lt','① 추세 눌림 (지금 신호등)','1·4시간 같은 방향 + 15분 RSI 45/55',96],['fa','피보 A · 1 롱 / 0 숏','24시간 저점 닿으면 롱, 고점 닿으면 숏',96],['fb','피보 B · 찍고 되돌림','저점(1) 뚫고 다시 올라와 마감하면 롱, 고점(0)은 반대로 숏',96],['fc','피보 C · 큰 흐름 쪽만','A와 같지만 큰 흐름 방향만',96],['fd','피보 D · 0.618 눌림','큰 흐름 방향으로 0.618까지 되돌릴 때',96],
+    ['br','② 돌파 후 되돌림','24시간 고점 돌파 → 그 선 다시 찍고 버티면',96],['sq','③ 볼린저 수축 돌파','밴드가 가장 좁아진 뒤 밖으로 마감',96],['st','④ 4시간 슈퍼트렌드 전환','B 신호 롱 / S 신호 숏 · 손절 4시간 ATR',384,stD],['oh','⑤ 과열 역발상',nod?'15분 RSI 75 이상 숏 / 25 이하 롱 (펀딩·쏠림 자료 없음)':'펀딩비·롱숏 쏠림 + 15분 RSI 75/25 반대로',16],['kb','⑥ 아침 9시 박스 돌파','한국 9~10시 고저 돌파 방향, 하루 1번',96]];
+  return {at:Date.now(),days:Math.round((a[N-1].t-a[0].t)/864e5),trend:tb/Math.max(1,big.filter(x=>x!=null).length)*100,rows:LIST.map(([k,nm,ds,H,dd])=>({k,nm,ds,...sim(sg[k],H,dd)}))}}
+async function cmpRun(sym,a,b,c){try{const B='https://fapi.binance.com';
+    const [fr,ls]=await Promise.all([getJ(`${B}/fapi/v1/fundingRate?symbol=${sym}&limit=100`).then(j=>j.map(r=>({t:+r.fundingTime,v:+r.fundingRate}))).catch(()=>[]),
+      getJ(`${B}/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=1h&limit=500`).then(j=>j.map(r=>({t:+r.timestamp,v:lsP(+r.longShortRatio)[0]}))).catch(()=>[])]);
+    CMP[sym]=cmpCalc(a,b,c,fr.sort((x,y)=>x.t-y.t),ls.sort((x,y)=>x.t-y.t))}catch(e){CMP[sym]={err:1}}if(sym===S.sym)cmpRender()}
+function cmpRender(){const el=$('#cmp');if(!el)return;const d=CMP[S.sym];
+  if(!d){el.innerHTML='<p class="note" style="color:var(--mute)">지난 30일 데이터로 계산 중…</p>';return}if(d.err){el.innerHTML='<p class="note">과거 데이터를 불러오지 못했습니다.</p>';return}
+  const rows=[...d.rows].sort((x,y)=>(y.n>=5)-(x.n>=5)||y.avg-x.avg),best=rows.find(r=>r.n>=5&&r.avg>0),cl=v=>v>0?'var(--up)':v<0?'var(--dn)':'var(--ink)',sg=v=>(v>0?'+':'')+v.toFixed(2);
+  const tr=d.trend>=50;
+  el.innerHTML=`<div class="rg">지난 ${d.days}일 ${S.sym.replace('USDT','')} · <b style="color:${tr?'var(--up)':'var(--warn)'}">${tr?'추세장':'횡보장'}</b> <span style="color:var(--mute)">(큰 흐름이 한 방향이던 시간 ${d.trend.toFixed(0)}%)</span>${best?`<br>가장 성적이 좋은 방법: <b style="color:var(--up)">${best.nm}</b>`:'<br><b style="color:var(--dn)">이 기간에 이익이 난 방법이 없습니다.</b> 쉬는 것이 가장 나았습니다.'}</div>
+  <table><tr><th>방법</th><th>횟수</th><th>목표<br>먼저</th><th>평균</th><th>합계</th></tr>${rows.map(r=>`<tr class="${r===best?'best':''}${r.n<5?' few':''}"><td>${r.nm}<small>${r.ds}${r.n<5?' · 횟수가 적어 참고만':''}</small></td><td>${r.n}</td><td style="color:${r.n?(r.w>=40?'var(--up)':r.w<30?'var(--dn)':'var(--ink)'):'var(--mute)'}">${r.n?r.w.toFixed(0)+'%':'-'}</td><td style="color:${cl(r.avg)}">${r.n?sg(r.avg):'-'}</td><td style="color:${cl(r.sum)};font-weight:700">${r.n?sg(r.sum)+'R':'-'}</td></tr>`).join('')}</table>
+  <p class="nt">모든 방법에 같은 규칙을 적용했습니다. 손절은 15분 ATR×1.5(최소 0.3%), 목표는 손절 폭의 2배(손익비 1:2), 하루가 지나면 그 가격에 정리(④는 4시간 ATR, 4일), 한 번에 한 포지션, 수수료 0.1%를 포함했습니다. <b>R</b>은 손절 한 번의 손실을 1로 본 단위입니다. 예를 들어 합계 +5R은 손절 5번만큼 벌었다는 뜻입니다. 목표 먼저 비율이 34%를 넘어야 이익이 납니다. 과거 성적이 앞으로도 같다는 보장은 없습니다. 펀딩비·롱숏 자료는 바이낸스 기준입니다.</p>`}
 function ltRender(){const el=$('#light');if(!el)return;const r=ltEval();if(!r){el.hidden=true;return}el.hidden=false;
   el.className='light'+(r.st>0?' L':r.st<0?' S':'');
   const title=r.st>0?'롱 자리':r.st<0?'숏 자리':'쉬기';
@@ -713,7 +763,7 @@ $('#okSave').addEventListener('click',async()=>{const o=okxKeys()||{},k={k:$('#o
 $('#okDel').addEventListener('click',()=>{try{localStorage.removeItem('lv-okx')}catch(_){}S.sync=null;$('#okK').value='';$('#okS').value='';$('#okP').value='';$('#okxForm').hidden=true;okxStat('연동을 해제했습니다. 키를 이 휴대폰에서 지웠습니다.','');position()});
 setInterval(()=>{if(!document.hidden&&okxKeys())okxSync()},20000);
 // ===== 접기/펼치기 =====
-function foldApply(){for(const [k,id] of [['sig','#sigBox'],['alr','#alr'],['guide','#guideBox']]){const e=$(id);if(!e)continue;e.classList.toggle('folded',!!SV.fold[k]);const c=e.querySelector('.car');if(c)c.textContent=SV.fold[k]?'▸ 펼치기':'▾'}}
+function foldApply(){for(const [k,id] of [['cmp','#cmpBox'],['sig','#sigBox'],['alr','#alr'],['guide','#guideBox']]){const e=$(id);if(!e)continue;e.classList.toggle('folded',!!SV.fold[k]);const c=e.querySelector('.car');if(c)c.textContent=SV.fold[k]?'▸ 펼치기':'▾'}}
 document.addEventListener('click',e=>{const h=e.target.closest('.fh');if(!h||e.target.closest('button,a,input'))return;const k=h.dataset.fold;SV.fold[k]=!SV.fold[k];save();foldApply();if(k==='mtf')mtfRender();if(k==='cal')calRender()});
 foldApply();
 function candleEnd(){const K=S.k;if(!K.length)return null;const t=K[K.length-1].t,d=new Date(t);
