@@ -71,7 +71,7 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .folded .fb{display:none!important}
 #cmp table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}#cmp th{color:var(--mute);font-weight:500;font-size:10.5px;text-align:right;padding:3px 2px;border-bottom:1px solid var(--line)}#cmp th:first-child,#cmp td:first-child{text-align:left}
 #cmp td{padding:5px 2px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}#cmp td small{display:block;color:var(--mute);font-size:10px;line-height:1.35;font-weight:400}#cmp tr.best td{background:rgba(46,189,133,.08)}#cmp tr.few td{opacity:.55}
-#cmp .rg{font-size:12px;margin:2px 0 6px;line-height:1.5}#cmp .nt{font-size:10.5px;color:var(--mute);line-height:1.5;margin-top:6px}
+#cmp small.sp{color:var(--ink);opacity:.85;margin-top:3px;font-size:10.5px}#cmp .rg{font-size:12px;margin:2px 0 6px;line-height:1.5}#cmp .nt{font-size:10.5px;color:var(--mute);line-height:1.5;margin-top:6px}
 .fh{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .car{color:var(--mute);font-size:11px;font-weight:500;margin-left:6px;white-space:nowrap}
 .cal{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:11.5px;line-height:1.55;background:var(--panel)}
@@ -245,7 +245,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 55 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 56 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -682,13 +682,15 @@ function cmpCalc(a,b,c,FR,LS,OI){const N=a.length,C=a.map(x=>x.c),RS=rsiArr(C),A
   const noOI=OI.length<10;{const q=sg.oi=z();if(!noOI)for(let i=L;i<N;i++){const t=a[i].t+9e5,o1=at(OI,t),o0=at(OI,t-4*36e5);if(o1==null||o0==null||!o0)continue;const g=o1/o0-1;
     if(g>=.015){if(C[i]>HI[i])q[i]=1;else if(C[i]<LO[i])q[i]=-1}}}
   {const q=sg.vs=z();for(let i=L;i<N;i++){let m=0;for(let k=i-L;k<i;k++)m+=a[k].v||0;m/=L;const x=a[i],rg=x.h-x.l;if(!m||!(x.v>=3*m)||!rg)continue;const bd=x.c-x.o;if(Math.abs(bd)/rg>=.6)q[i]=bd>0?1:-1}}
+  const CUT=a[0].t+(a[N-1].t-a[0].t)*2/3;let nowB=null;for(let i=N-1;i>=0;i--)if(big[i]!=null){nowB=big[i];break}
   const sim=(sig,H,dd)=>{const out=[];let busy=-1;for(let i=0;i<N-1;i++){const sd=sig[i];if(!sd||i<=busy)continue;const e=C[i],d=Math.max(dd?dd[i]:AT[i]*1.5,e*.003),sl=e-d*sd,tp=e+2*d*sd;let r=null,k;
     for(k=i+1;k<N&&k<=i+H;k++){const x=a[k];if(sd>0?x.l<=sl:x.h>=sl){r=-1;break}if(sd>0?x.h>=tp:x.l<=tp){r=2;break}}
-    if(r==null){if(k>i+H){k=i+H;r=(C[k]-e)*sd/d}else break}out.push(r-.001*e/d);busy=k}
-    const n=out.length,w=n?out.filter(x=>x>1.5).length/n*100:0,sum=out.reduce((x,y)=>x+y,0);return {n,w,avg:n?sum/n:0,sum}};
+    if(r==null){if(k>i+H){k=i+H;r=(C[k]-e)*sd/d}else break}out.push({r:r-.001*e/d,t:a[i].t,g:big[i]});busy=k}
+    const st=v=>{const n=v.length,sum=v.reduce((x,y)=>x+y.r,0);return {n,w:n?v.filter(x=>x.r>1.5).length/n*100:0,avg:n?sum/n:0,sum}};
+    return {...st(out),p1:st(out.filter(x=>x.t<CUT)),p2:st(out.filter(x=>x.t>=CUT)),tr:st(out.filter(x=>x.g)),rg:st(out.filter(x=>x.g===0))}};
   const LIST=[['lt','① 추세 눌림 (지금 신호등)','1·4시간 같은 방향 + 15분 RSI 45/55',96],['fa','피보 A · 1 롱 / 0 숏','24시간 저점 닿으면 롱, 고점 닿으면 숏',96],['fb','피보 B · 찍고 되돌림','저점(1) 뚫고 다시 올라와 마감하면 롱, 고점(0)은 반대로 숏',96],['fc','피보 C · 큰 흐름 쪽만','A와 같지만 큰 흐름 방향만',96],['fd','피보 D · 0.618 눌림','큰 흐름 방향으로 0.618까지 되돌릴 때',96],
     ['br','② 돌파 후 되돌림','24시간 고점 돌파 → 그 선 다시 찍고 버티면',96],['sq','③ 볼린저 수축 돌파','밴드가 가장 좁아진 뒤 밖으로 마감',96],['st','④ 4시간 슈퍼트렌드 전환','B 신호 롱 / S 신호 숏 · 손절 4시간 ATR',384,stD],['oh','⑤ 과열 역발상',nod?'15분 RSI 75 이상 숏 / 25 이하 롱 (펀딩·쏠림 자료 없음)':'펀딩비·롱숏 쏠림 + 15분 RSI 75/25 반대로',16],['kb','⑥ 아침 9시 박스 돌파','한국 9~10시 고저 돌파 방향, 하루 1번',96],['dv','⑦ RSI 다이버전스','가격은 신저점인데 RSI 저점은 높아지면 롱 (고점은 반대로 숏)',96],['pc','⑧ 매물대(POC) 반등','24시간 중 거래가 가장 많던 가격까지 와서 버티면 그 방향',96],['oi','⑨ 미결제약정 + 돌파',noOI?'미결제약정 과거 자료를 받지 못함':'24시간 고저 돌파 + 4시간 동안 미결제약정 1.5% 이상 증가',96],['vs','⑩ 거래량 급증 봉','평균 3배 넘는 거래량 + 몸통 큰 봉 방향으로',96]];
-  return {at:Date.now(),days:Math.round((a[N-1].t-a[0].t)/864e5),trend:tb/Math.max(1,big.filter(x=>x!=null).length)*100,rows:LIST.map(([k,nm,ds,H,dd])=>({k,nm,ds,...sim(sg[k],H,dd)}))}}
+  return {at:Date.now(),d1:Math.round((CUT-a[0].t)/864e5),d2:Math.round((a[N-1].t-CUT)/864e5),nowB,days:Math.round((a[N-1].t-a[0].t)/864e5),trend:tb/Math.max(1,big.filter(x=>x!=null).length)*100,rows:LIST.map(([k,nm,ds,H,dd])=>({k,nm,ds,...sim(sg[k],H,dd)}))}}
 async function cmpRun(sym,a,b,c){try{const B='https://fapi.binance.com';
     const [fr,ls,oi]=await Promise.all([getJ(`${B}/fapi/v1/fundingRate?symbol=${sym}&limit=100`).then(j=>j.map(r=>({t:+r.fundingTime,v:+r.fundingRate}))).catch(()=>[]),
       getJ(`${B}/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=1h&limit=500`).then(j=>j.map(r=>({t:+r.timestamp,v:lsP(+r.longShortRatio)[0]}))).catch(()=>[]),
@@ -697,10 +699,14 @@ async function cmpRun(sym,a,b,c){try{const B='https://fapi.binance.com';
 function cmpRender(){const el=$('#cmp');if(!el)return;const d=CMP[S.sym];
   if(!d){el.innerHTML='<p class="note" style="color:var(--mute)">지난 30일 데이터로 계산 중…</p>';return}if(d.err){el.innerHTML='<p class="note">과거 데이터를 불러오지 못했습니다.</p>';return}
   const rows=[...d.rows].sort((x,y)=>(y.n>=5)-(x.n>=5)||y.avg-x.avg),best=rows.find(r=>r.n>=5&&r.avg>0),cl=v=>v>0?'var(--up)':v<0?'var(--dn)':'var(--ink)',sg=v=>(v>0?'+':'')+v.toFixed(2);
-  const tr=d.trend>=50;
-  el.innerHTML=`<div class="rg">지난 ${d.days}일 ${S.sym.replace('USDT','')} · <b style="color:${tr?'var(--up)':'var(--warn)'}">${tr?'추세장':'횡보장'}</b> <span style="color:var(--mute)">(큰 흐름이 한 방향이던 시간 ${d.trend.toFixed(0)}%)</span>${best?`<br>가장 성적이 좋은 방법: <b style="color:var(--up)">${best.nm}</b>`:'<br><b style="color:var(--dn)">이 기간에 이익이 난 방법이 없습니다.</b> 쉬는 것이 가장 나았습니다.'}</div>
-  <table><tr><th>방법</th><th>횟수</th><th>목표<br>먼저</th><th>평균</th><th>합계</th></tr>${rows.map(r=>`<tr class="${r===best?'best':''}${r.n<5?' few':''}"><td>${r.nm}<small>${r.ds}${r.n<5?' · 횟수가 적어 참고만':''}</small></td><td>${r.n}</td><td style="color:${r.n?(r.w>=40?'var(--up)':r.w<30?'var(--dn)':'var(--ink)'):'var(--mute)'}">${r.n?r.w.toFixed(0)+'%':'-'}</td><td style="color:${cl(r.avg)}">${r.n?sg(r.avg):'-'}</td><td style="color:${cl(r.sum)};font-weight:700">${r.n?sg(r.sum)+'R':'-'}</td></tr>`).join('')}</table>
-  <p class="nt">모든 방법에 같은 규칙을 적용했습니다. 손절은 15분 ATR×1.5(최소 0.3%), 목표는 손절 폭의 2배(손익비 1:2), 하루가 지나면 그 가격에 정리(④는 4시간 ATR, 4일), 한 번에 한 포지션, 수수료 0.1%를 포함했습니다. <b>R</b>은 손절 한 번의 손실을 1로 본 단위입니다. 예를 들어 합계 +5R은 손절 5번만큼 벌었다는 뜻입니다. 목표 먼저 비율이 34%를 넘어야 이익이 납니다. 과거 성적이 앞으로도 같다는 보장은 없습니다. 펀딩비·롱숏·미결제약정 자료는 바이낸스 기준이며, 미결제약정은 최근 20일 정도만 있어 ⑨는 기간이 더 짧습니다.</p>`}
+  const tr=d.trend>=50,okA=r=>r.p1.n>=3&&r.p2.n>=2&&r.p1.sum>0&&r.p2.sum>0,cons=rows.filter(okA),nt=d.nowB?1:d.nowB===0?0:null,
+    fitK=nt==null?null:nt?'tr':'rg',fit=fitK?rows.filter(r=>r[fitK].n>=3&&r[fitK].avg>0).sort((x,y)=>y[fitK].avg-x[fitK].avg).slice(0,3):[],
+    sm=(x,lab)=>x.n?`${lab} <b style="color:${cl(x.avg)}">${sg(x.avg)}</b><span style="opacity:.7">(${x.n})</span>`:`${lab} -`;
+  el.innerHTML=`<div class="rg">지난 ${d.days}일 ${S.sym.replace('USDT','')} · 대체로 <b style="color:${tr?'var(--up)':'var(--warn)'}">${tr?'추세장':'횡보장'}</b> <span style="color:var(--mute)">(큰 흐름이 한 방향이던 시간 ${d.trend.toFixed(0)}%)</span>${best?`<br>가장 성적이 좋은 방법: <b style="color:var(--up)">${best.nm}</b>`:'<br><b style="color:var(--dn)">이 기간에 이익이 난 방법이 없습니다.</b> 쉬는 것이 가장 나았습니다.'}
+  <br>앞뒤 두 기간 모두 이익: ${cons.length?cons.map(r=>`<b style="color:var(--up)">${r.nm.split(' · ')[0].split(' (')[0]}</b>`).join(', '):'<b style="color:var(--dn)">없음</b> <span style="color:var(--mute)">(꾸준한 방법이 없었습니다)</span>'}
+  ${nt!=null?`<br>지금은 <b>${nt?'추세장':'횡보장'}</b> · 이 장세에서 성적이 좋았던 방법: ${fit.length?fit.map(r=>`<b style="color:var(--up)">${r.nm.split(' · ')[0].split(' (')[0]}</b>`).join(', '):'<b style="color:var(--dn)">없음</b>'}`:''}</div>
+  <table><tr><th>방법</th><th>횟수</th><th>목표<br>먼저</th><th>평균</th><th>합계</th></tr>${rows.map(r=>`<tr class="${r===best?'best':''}${r.n<5?' few':''}"><td>${r.nm}${okA(r)?' <b style="color:var(--up);font-size:10.5px">✓꾸준</b>':''}<small>${r.ds}${r.n<5?' · 횟수가 적어 참고만':''}</small>${r.n?`<small class="sp">${sm(r.p1,`앞 ${d.d1}일`)} · ${sm(r.p2,`뒤 ${d.d2}일`)}<br>${sm(r.tr,'추세장')} · ${sm(r.rg,'횡보장')}</small>`:''}</td><td>${r.n}</td><td style="color:${r.n?(r.w>=40?'var(--up)':r.w<30?'var(--dn)':'var(--ink)'):'var(--mute)'}">${r.n?r.w.toFixed(0)+'%':'-'}</td><td style="color:${cl(r.avg)}">${r.n?sg(r.avg):'-'}</td><td style="color:${cl(r.sum)};font-weight:700">${r.n?sg(r.sum)+'R':'-'}</td></tr>`).join('')}</table>
+  <p class="nt">모든 방법에 같은 규칙을 적용했습니다. 손절은 15분 ATR×1.5(최소 0.3%), 목표는 손절 폭의 2배(손익비 1:2), 하루가 지나면 그 가격에 정리(④는 4시간 ATR, 4일), 한 번에 한 포지션, 수수료 0.1%를 포함했습니다. <b>앞·뒤</b>는 기간을 2:1로 나눈 성적이고 <b>✓꾸준</b>은 두 기간 모두 이익인 방법입니다. 한 기간에만 좋았다면 운이었을 가능성이 큽니다. <b>추세장·횡보장</b>은 진입할 때 1시간·4시간 큰 흐름이 같은 방향이었는지로 나눴습니다. 괄호 안은 횟수, 숫자는 평균 R입니다. <b>R</b>은 손절 한 번의 손실을 1로 본 단위입니다. 예를 들어 합계 +5R은 손절 5번만큼 벌었다는 뜻입니다. 목표 먼저 비율이 34%를 넘어야 이익이 납니다. 과거 성적이 앞으로도 같다는 보장은 없습니다. 펀딩비·롱숏·미결제약정 자료는 바이낸스 기준이며, 미결제약정은 최근 20일 정도만 있어 ⑨는 기간이 더 짧습니다.</p>`}
 function ltRender(){const el=$('#light');if(!el)return;const r=ltEval();if(!r){el.hidden=true;return}el.hidden=false;
   el.className='light'+(r.st>0?' L':r.st<0?' S':'');
   const title=r.st>0?'롱 자리':r.st<0?'숏 자리':'쉬기';
