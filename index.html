@@ -245,7 +245,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 54 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 55 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -630,9 +630,9 @@ function atrArr(K,n=14){const a=new Array(K.length).fill(0);let v=0;for(let i=0;
 // 손절 = 진입가 ∓ 15분 ATR×1.5 (최소 0.3%), 목표 = 손절 폭의 2배
 const ltSLTP=(p,atr,side)=>{const d=Math.max(atr*1.5,p*0.003);return {sl:p-d*side,tp:p+2*d*side,d}};
 async function ltBT(){const sym=S.sym,key=sym;if(BT[key]&&Date.now()-BT[key].at<30*6e4)return;BT[key]={at:Date.now(),busy:1};
-  const map=j=>j.map(r=>({t:+r[0],h:+r[2],l:+r[3],c:+r[4]}));
+  const map=j=>j.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}));
   const kb=async(iv,lim,pages=1)=>{try{let out=[],end='';for(let pg=0;pg<pages;pg++){const j=await getJ(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${iv}&limit=${lim}${end}`);if(!j.length)break;out=map(j).concat(out);end=`&endTime=${+j[0][0]-1}`}return out}
-    catch(_){const j=await getJ(`https://www.okx.com/api/v5/market/candles?instId=${sym.replace('USDT','')}-USDT-SWAP&bar=${OKB[iv]}&limit=300`);return j.data.map(r=>({t:+r[0],h:+r[2],l:+r[3],c:+r[4]})).sort((a,b)=>a.t-b.t)}};
+    catch(_){const j=await getJ(`https://www.okx.com/api/v5/market/candles?instId=${sym.replace('USDT','')}-USDT-SWAP&bar=${OKB[iv]}&limit=300`);return j.data.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]})).sort((a,b)=>a.t-b.t)}};
   try{const [a,b,c]=await Promise.all([kb('15m',1000,3),kb('1h',1000),kb('4h',800)]);
     const s1=trSeries(b),s4=trSeries(c),R=rsiArr(a.map(x=>x.c)),AT=atrArr(a),MAXH=96;let j1=0,j4=0,on=0;const res={1:[],[-1]:[]};
     for(let i=30;i<a.length;i++){const tc=a[i].t+9e5;while(j1+1<b.length&&b[j1+1].t+36e5<=tc)j1++;while(j4+1<c.length&&c[j4+1].t+144e5<=tc)j4++;
@@ -651,7 +651,7 @@ async function ltBT(){const sym=S.sym,key=sym;if(BT[key]&&Date.now()-BT[key].at<
 // ===== 전략 비교 검증 =====
 const CMP={};
 function stDir(K){const C=K.map(x=>x.c),out=[];let atr=0,fu=0,fl=0,dir=1;for(let i=0;i<K.length;i++){const k=K[i],tr=i?Math.max(k.h-k.l,Math.abs(k.h-C[i-1]),Math.abs(k.l-C[i-1])):k.h-k.l;atr=i<10?(atr*i+tr)/(i+1):(atr*9+tr)/10;const md=(k.h+k.l)/2,ub=md+3*atr,lb=md-3*atr;if(i===0){fu=ub;fl=lb}else{fu=(ub<fu||C[i-1]>fu)?ub:fu;fl=(lb>fl||C[i-1]<fl)?lb:fl}if(dir===1&&C[i]<fl)dir=-1;else if(dir===-1&&C[i]>fu)dir=1;out.push(dir)}return out}
-function cmpCalc(a,b,c,FR,LS){const N=a.length,C=a.map(x=>x.c),RS=rsiArr(C),AT=atrArr(a),s1=trSeries(b),s4=trSeries(c),d4=stDir(c),AT4=atrArr(c);
+function cmpCalc(a,b,c,FR,LS,OI){const N=a.length,C=a.map(x=>x.c),RS=rsiArr(C),AT=atrArr(a),s1=trSeries(b),s4=trSeries(c),d4=stDir(c),AT4=atrArr(c);
   const big=new Array(N).fill(null),J4=new Array(N).fill(-1);let j1=0,j4=0,tb=0;
   for(let i=0;i<N;i++){const tc=a[i].t+9e5;while(j1+1<b.length&&b[j1+1].t+36e5<=tc)j1++;while(j4+1<c.length&&c[j4+1].t+144e5<=tc)j4++;
     if(b[j1].t+36e5>tc||c[j4].t+144e5>tc)continue;J4[i]=j4;big[i]=s1[j1]===1&&s4[j4]===1?1:s1[j1]===-1&&s4[j4]===-1?-1:0;if(big[i])tb++}
@@ -673,24 +673,34 @@ function cmpCalc(a,b,c,FR,LS){const N=a.length,C=a.map(x=>x.c),RS=rsiArr(C),AT=a
     if(RS[i]>=75&&hot)q[i]=-1;else if(RS[i]<=25&&cold)q[i]=1}}
   {const q=sg.kb=z();let day=-1,bh=0,bl=0,ok=0,done=0;for(let i=0;i<N;i++){const t=a[i].t,dd=Math.floor(t/864e5),m=t-dd*864e5;if(dd!==day){day=dd;bh=-Infinity;bl=Infinity;ok=0;done=0}
     if(m<36e5){bh=Math.max(bh,a[i].h);bl=Math.min(bl,a[i].l);if(m===27e5)ok=1;continue}if(!ok||done)continue;if(C[i]>bh){q[i]=1;done=1}else if(C[i]<bl){q[i]=-1;done=1}}}
+  {const q=sg.dv=z(),w=3,pl=[],ph=[];for(let i=2*w;i<N;i++){const j=i-w;let lo=1,hi=1;for(let k=1;k<=w;k++){if(!(a[j].l<a[j-k].l&&a[j].l<=a[j+k].l))lo=0;if(!(a[j].h>a[j-k].h&&a[j].h>=a[j+k].h))hi=0}
+    if(lo){const p=pl[pl.length-1];if(p!=null&&j-p>=5&&j-p<=60&&a[j].l<a[p].l&&RS[j]>RS[p]+2)q[i]=1;pl.push(j)}
+    if(hi){const p=ph[ph.length-1];if(p!=null&&j-p>=5&&j-p<=60&&a[j].h>a[p].h&&RS[j]<RS[p]-2)q[i]=q[i]?0:-1;ph.push(j)}}}
+  {const q=sg.pc=z(),BN=40;for(let i=L+1;i<N;i++){const h=HI[i],l=LO[i];if(!(h>l))continue;const bk=new Array(BN).fill(0);for(let k=i-L;k<i;k++){const tp=(a[k].h+a[k].l+a[k].c)/3;bk[Math.min(BN-1,Math.floor((tp-l)/(h-l)*BN))]+=a[k].v||1}
+    const m=bk.indexOf(Math.max(...bk)),poc=l+(m+.5)/BN*(h-l);
+    if(C[i-1]>poc*1.002&&a[i].l<=poc*1.001&&C[i]>poc)q[i]=1;else if(C[i-1]<poc*.998&&a[i].h>=poc*.999&&C[i]<poc)q[i]=-1}}
+  const noOI=OI.length<10;{const q=sg.oi=z();if(!noOI)for(let i=L;i<N;i++){const t=a[i].t+9e5,o1=at(OI,t),o0=at(OI,t-4*36e5);if(o1==null||o0==null||!o0)continue;const g=o1/o0-1;
+    if(g>=.015){if(C[i]>HI[i])q[i]=1;else if(C[i]<LO[i])q[i]=-1}}}
+  {const q=sg.vs=z();for(let i=L;i<N;i++){let m=0;for(let k=i-L;k<i;k++)m+=a[k].v||0;m/=L;const x=a[i],rg=x.h-x.l;if(!m||!(x.v>=3*m)||!rg)continue;const bd=x.c-x.o;if(Math.abs(bd)/rg>=.6)q[i]=bd>0?1:-1}}
   const sim=(sig,H,dd)=>{const out=[];let busy=-1;for(let i=0;i<N-1;i++){const sd=sig[i];if(!sd||i<=busy)continue;const e=C[i],d=Math.max(dd?dd[i]:AT[i]*1.5,e*.003),sl=e-d*sd,tp=e+2*d*sd;let r=null,k;
     for(k=i+1;k<N&&k<=i+H;k++){const x=a[k];if(sd>0?x.l<=sl:x.h>=sl){r=-1;break}if(sd>0?x.h>=tp:x.l<=tp){r=2;break}}
     if(r==null){if(k>i+H){k=i+H;r=(C[k]-e)*sd/d}else break}out.push(r-.001*e/d);busy=k}
     const n=out.length,w=n?out.filter(x=>x>1.5).length/n*100:0,sum=out.reduce((x,y)=>x+y,0);return {n,w,avg:n?sum/n:0,sum}};
   const LIST=[['lt','① 추세 눌림 (지금 신호등)','1·4시간 같은 방향 + 15분 RSI 45/55',96],['fa','피보 A · 1 롱 / 0 숏','24시간 저점 닿으면 롱, 고점 닿으면 숏',96],['fb','피보 B · 찍고 되돌림','저점(1) 뚫고 다시 올라와 마감하면 롱, 고점(0)은 반대로 숏',96],['fc','피보 C · 큰 흐름 쪽만','A와 같지만 큰 흐름 방향만',96],['fd','피보 D · 0.618 눌림','큰 흐름 방향으로 0.618까지 되돌릴 때',96],
-    ['br','② 돌파 후 되돌림','24시간 고점 돌파 → 그 선 다시 찍고 버티면',96],['sq','③ 볼린저 수축 돌파','밴드가 가장 좁아진 뒤 밖으로 마감',96],['st','④ 4시간 슈퍼트렌드 전환','B 신호 롱 / S 신호 숏 · 손절 4시간 ATR',384,stD],['oh','⑤ 과열 역발상',nod?'15분 RSI 75 이상 숏 / 25 이하 롱 (펀딩·쏠림 자료 없음)':'펀딩비·롱숏 쏠림 + 15분 RSI 75/25 반대로',16],['kb','⑥ 아침 9시 박스 돌파','한국 9~10시 고저 돌파 방향, 하루 1번',96]];
+    ['br','② 돌파 후 되돌림','24시간 고점 돌파 → 그 선 다시 찍고 버티면',96],['sq','③ 볼린저 수축 돌파','밴드가 가장 좁아진 뒤 밖으로 마감',96],['st','④ 4시간 슈퍼트렌드 전환','B 신호 롱 / S 신호 숏 · 손절 4시간 ATR',384,stD],['oh','⑤ 과열 역발상',nod?'15분 RSI 75 이상 숏 / 25 이하 롱 (펀딩·쏠림 자료 없음)':'펀딩비·롱숏 쏠림 + 15분 RSI 75/25 반대로',16],['kb','⑥ 아침 9시 박스 돌파','한국 9~10시 고저 돌파 방향, 하루 1번',96],['dv','⑦ RSI 다이버전스','가격은 신저점인데 RSI 저점은 높아지면 롱 (고점은 반대로 숏)',96],['pc','⑧ 매물대(POC) 반등','24시간 중 거래가 가장 많던 가격까지 와서 버티면 그 방향',96],['oi','⑨ 미결제약정 + 돌파',noOI?'미결제약정 과거 자료를 받지 못함':'24시간 고저 돌파 + 4시간 동안 미결제약정 1.5% 이상 증가',96],['vs','⑩ 거래량 급증 봉','평균 3배 넘는 거래량 + 몸통 큰 봉 방향으로',96]];
   return {at:Date.now(),days:Math.round((a[N-1].t-a[0].t)/864e5),trend:tb/Math.max(1,big.filter(x=>x!=null).length)*100,rows:LIST.map(([k,nm,ds,H,dd])=>({k,nm,ds,...sim(sg[k],H,dd)}))}}
 async function cmpRun(sym,a,b,c){try{const B='https://fapi.binance.com';
-    const [fr,ls]=await Promise.all([getJ(`${B}/fapi/v1/fundingRate?symbol=${sym}&limit=100`).then(j=>j.map(r=>({t:+r.fundingTime,v:+r.fundingRate}))).catch(()=>[]),
-      getJ(`${B}/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=1h&limit=500`).then(j=>j.map(r=>({t:+r.timestamp,v:lsP(+r.longShortRatio)[0]}))).catch(()=>[])]);
-    CMP[sym]=cmpCalc(a,b,c,fr.sort((x,y)=>x.t-y.t),ls.sort((x,y)=>x.t-y.t))}catch(e){CMP[sym]={err:1}}if(sym===S.sym)cmpRender()}
+    const [fr,ls,oi]=await Promise.all([getJ(`${B}/fapi/v1/fundingRate?symbol=${sym}&limit=100`).then(j=>j.map(r=>({t:+r.fundingTime,v:+r.fundingRate}))).catch(()=>[]),
+      getJ(`${B}/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=1h&limit=500`).then(j=>j.map(r=>({t:+r.timestamp,v:lsP(+r.longShortRatio)[0]}))).catch(()=>[]),
+      getJ(`${B}/futures/data/openInterestHist?symbol=${sym}&period=1h&limit=500`).then(j=>j.map(r=>({t:+r.timestamp,v:+r.sumOpenInterestValue}))).catch(()=>[])]);
+    CMP[sym]=cmpCalc(a,b,c,fr.sort((x,y)=>x.t-y.t),ls.sort((x,y)=>x.t-y.t),oi.sort((x,y)=>x.t-y.t))}catch(e){CMP[sym]={err:1}}if(sym===S.sym)cmpRender()}
 function cmpRender(){const el=$('#cmp');if(!el)return;const d=CMP[S.sym];
   if(!d){el.innerHTML='<p class="note" style="color:var(--mute)">지난 30일 데이터로 계산 중…</p>';return}if(d.err){el.innerHTML='<p class="note">과거 데이터를 불러오지 못했습니다.</p>';return}
   const rows=[...d.rows].sort((x,y)=>(y.n>=5)-(x.n>=5)||y.avg-x.avg),best=rows.find(r=>r.n>=5&&r.avg>0),cl=v=>v>0?'var(--up)':v<0?'var(--dn)':'var(--ink)',sg=v=>(v>0?'+':'')+v.toFixed(2);
   const tr=d.trend>=50;
   el.innerHTML=`<div class="rg">지난 ${d.days}일 ${S.sym.replace('USDT','')} · <b style="color:${tr?'var(--up)':'var(--warn)'}">${tr?'추세장':'횡보장'}</b> <span style="color:var(--mute)">(큰 흐름이 한 방향이던 시간 ${d.trend.toFixed(0)}%)</span>${best?`<br>가장 성적이 좋은 방법: <b style="color:var(--up)">${best.nm}</b>`:'<br><b style="color:var(--dn)">이 기간에 이익이 난 방법이 없습니다.</b> 쉬는 것이 가장 나았습니다.'}</div>
   <table><tr><th>방법</th><th>횟수</th><th>목표<br>먼저</th><th>평균</th><th>합계</th></tr>${rows.map(r=>`<tr class="${r===best?'best':''}${r.n<5?' few':''}"><td>${r.nm}<small>${r.ds}${r.n<5?' · 횟수가 적어 참고만':''}</small></td><td>${r.n}</td><td style="color:${r.n?(r.w>=40?'var(--up)':r.w<30?'var(--dn)':'var(--ink)'):'var(--mute)'}">${r.n?r.w.toFixed(0)+'%':'-'}</td><td style="color:${cl(r.avg)}">${r.n?sg(r.avg):'-'}</td><td style="color:${cl(r.sum)};font-weight:700">${r.n?sg(r.sum)+'R':'-'}</td></tr>`).join('')}</table>
-  <p class="nt">모든 방법에 같은 규칙을 적용했습니다. 손절은 15분 ATR×1.5(최소 0.3%), 목표는 손절 폭의 2배(손익비 1:2), 하루가 지나면 그 가격에 정리(④는 4시간 ATR, 4일), 한 번에 한 포지션, 수수료 0.1%를 포함했습니다. <b>R</b>은 손절 한 번의 손실을 1로 본 단위입니다. 예를 들어 합계 +5R은 손절 5번만큼 벌었다는 뜻입니다. 목표 먼저 비율이 34%를 넘어야 이익이 납니다. 과거 성적이 앞으로도 같다는 보장은 없습니다. 펀딩비·롱숏 자료는 바이낸스 기준입니다.</p>`}
+  <p class="nt">모든 방법에 같은 규칙을 적용했습니다. 손절은 15분 ATR×1.5(최소 0.3%), 목표는 손절 폭의 2배(손익비 1:2), 하루가 지나면 그 가격에 정리(④는 4시간 ATR, 4일), 한 번에 한 포지션, 수수료 0.1%를 포함했습니다. <b>R</b>은 손절 한 번의 손실을 1로 본 단위입니다. 예를 들어 합계 +5R은 손절 5번만큼 벌었다는 뜻입니다. 목표 먼저 비율이 34%를 넘어야 이익이 납니다. 과거 성적이 앞으로도 같다는 보장은 없습니다. 펀딩비·롱숏·미결제약정 자료는 바이낸스 기준이며, 미결제약정은 최근 20일 정도만 있어 ⑨는 기간이 더 짧습니다.</p>`}
 function ltRender(){const el=$('#light');if(!el)return;const r=ltEval();if(!r){el.hidden=true;return}el.hidden=false;
   el.className='light'+(r.st>0?' L':r.st<0?' S':'');
   const title=r.st>0?'롱 자리':r.st<0?'숏 자리':'쉬기';
