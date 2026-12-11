@@ -245,7 +245,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 61 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 62 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -266,7 +266,7 @@ let SV={};try{SV=JSON.parse(localStorage.getItem('lv-check')||'{}')}catch(e){}
 SV.fold=SV.fold||{cal:true,alr:true,guide:true};
 const save=()=>{try{SV.ex=S.ex;SV.pos=SV.pos||{};SV.pos[S.sym]={side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value,size:$('#size').value,mode:S.mode,bal:$('#bal').value,real:$('#real').value};localStorage.setItem('lv-check',JSON.stringify({m40:1,m58:1,m60:1,fold:SV.fold,al:SV.al,ex:S.ex,pos:SV.pos,bb:S.bb,ha:S.ha,fib:S.fib,st:S.st,rsiOn:S.rsiOn,macd:S.macd,srsi:S.srsi,oiOn:S.oiOn,lqOn:S.lqOn,vpOn:S.vpOn,dvOn:S.dvOn,evOn:S.evOn,sym:S.sym,tf:S.tf,side:S.side,lev:S.lev,entry:S.entry,margin:$('#margin').value}))}catch(e){}};
 const S={ex:'binance',mode:'iso',sym:'BTCUSDT',tf:'4h',live:false,k:[],oi:[],ls:null,fund:null,side:'long',lev:5,entry:null,hover:null,A:null,at:null};
-const fmt=(n,d)=>{if(d===undefined)d=n>=1000?0:2;return n.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d})};
+const fmt=(n,d)=>{if(d===undefined)d=n>=1000?1:2;return n.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d})};
 const pct=(n,d=2)=>(n>0?'+':'')+n.toFixed(d)+'%';
 const cssv=n=>`var(--${n})`;
 
@@ -809,7 +809,7 @@ function draw(){
   let o='';panes.forEach(([k])=>sep(PT[k][0]));
   // grid + axis
   const tk=nice((hi-lo)/5);
-  for(let p=Math.ceil(lo/tk)*tk;p<hi;p+=tk)o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${W-mR+6}" y="${y(p)+4}">${fmt(p)}</text>`;
+  for(let p=Math.ceil(lo/tk)*tk;p<hi;p+=tk)o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${W-mR+6}" y="${y(p)+4}">${fmt(p,p>=1000?0:undefined)}</text>`;
   const labs=[];
   // S/R
   const off={up:[],dn:[]};const srl=(g,c)=>{const yy=y(g.p);if(yy<pT){off.up.push(g.p);return}if(yy>pT+pH){off.dn.push(g.p);return}o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="${(1+1.6*g.n/A.maxRes).toFixed(1)}" stroke-dasharray="6 4" opacity=".85"/>`;labs.push({y:yy,c,t:fmt(g.p),ink:'var(--bg)'})};
