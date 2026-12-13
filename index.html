@@ -245,7 +245,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 62 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 63 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -807,6 +807,7 @@ function draw(){
   const pd=(hi-lo)*0.05;lo-=pd;hi+=pd;
   const y=p=>pT+(hi-p)/(hi-lo)*pH,step=plotW/VIS,x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,Math.min(36,step*0.62));
   let o='';panes.forEach(([k])=>sep(PT[k][0]));
+  o+=`<defs><clipPath id="pclip"><rect x="${mL}" y="${pT}" width="${plotW}" height="${pH}"/></clipPath></defs>`;
   // grid + axis
   const tk=nice((hi-lo)/5);
   for(let p=Math.ceil(lo/tk)*tk;p<hi;p+=tk)o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${W-mR+6}" y="${y(p)+4}">${fmt(p,p>=1000?0:undefined)}</text>`;
@@ -814,11 +815,13 @@ function draw(){
   // S/R
   const off={up:[],dn:[]};const srl=(g,c)=>{const yy=y(g.p);if(yy<pT){off.up.push(g.p);return}if(yy>pT+pH){off.dn.push(g.p);return}o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="${(1+1.6*g.n/A.maxRes).toFixed(1)}" stroke-dasharray="6 4" opacity=".85"/>`;labs.push({y:yy,c,t:fmt(g.p),ink:'var(--bg)'})};
   A.res.forEach(g=>srl(g,'var(--res)'));A.sup.forEach(g=>srl(g,'var(--sup)'));
+  o+='<g clip-path="url(#pclip)">';
   if(S.bb){let up='',dn='',md='';for(let i=i0;i<N;i++){const X=x(i).toFixed(1);up+=(i===i0?'M':'L')+X+' '+y(A.bbU[i]).toFixed(1);md+=(i===i0?'M':'L')+X+' '+y(A.bbM[i]).toFixed(1)}for(let i=N-1;i>=i0;i--)dn+='L'+x(i).toFixed(1)+' '+y(A.bbL[i]).toFixed(1);
     o+=`<path d="${up}${dn}Z" fill="var(--bb)" opacity=".08"/><path d="${up}" fill="none" stroke="var(--bb)" stroke-width="1.3"/><path d="${'M'+dn.slice(1)}" fill="none" stroke="var(--bb)" stroke-width="1.3"/><path d="${md}" fill="none" stroke="var(--bb)" stroke-width="1" stroke-dasharray="4 3"/>`}
   if(S.st){let seg=[];const flush=()=>{if(seg.length<2){seg=[];return}const c=seg[0].d===1?'var(--up)':'var(--dn)';let a='',b='';seg.forEach((q,j)=>{a+=(j?'L':'M')+q.x+' '+q.y;});for(let j=seg.length-1;j>=0;j--)b+='L'+seg[j].x+' '+seg[j].cy;o+=`<path d="${a}${b}Z" fill="${c}" opacity=".1"/><path d="${a}" fill="none" stroke="${c}" stroke-width="1.6"/>`;seg=[]};
     for(let i=i0;i<N;i++){if(seg.length&&A.sdir[i]!==seg[0].d)flush();seg.push({x:x(i).toFixed(1),y:y(A.st[i]).toFixed(1),cy:y((K[i].o+K[i].c)/2).toFixed(1),d:A.sdir[i]})}flush();
     for(let i=i0+1;i<N;i++)if(A.sdir[i]!==A.sdir[i-1]){const b=A.sdir[i]===1,X=x(i),Y=b?y(K[i].l)+12:y(K[i].h)-26;o+=`<rect x="${X-8}" y="${Y}" width="16" height="15" rx="3" fill="${b?'var(--up)':'var(--dn)'}"/><text x="${X}" y="${Y+11.5}" text-anchor="middle" style="fill:#fff;stroke:none;font-size:11px;font-weight:700">${b?'B':'S'}</text>`}}
+  o+='</g>';
   const fibOff=[];
   if(S.fib&&N-i0>5){let hI=i0,lI=i0;for(let i=i0;i<N;i++){if(K[i].h>K[hI].h)hI=i;if(K[i].l<K[lI].l)lI=i}
    const Hh=K[hI].h,Ll=K[lI].l,upLast=lI<hI,rg=Hh-Ll;
@@ -853,7 +856,7 @@ function draw(){
   for(let i=i0;i<N;i++){const k=CK[i],c=k.c>=k.o?'var(--up)':'var(--dn)',X=x(i);o+=`<line x1="${X}" x2="${X}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${c}"/><rect x="${X-cw/2}" y="${y(Math.max(k.o,k.c))}" width="${cw}" height="${Math.max(1,Math.abs(y(k.o)-y(k.c)))}" fill="${c}"/>`}
   // EMAs
   const line=(arr,c,w)=>{let d='';for(let i=i0;i<N;i++)d+=(i===i0?'M':'L')+x(i).toFixed(1)+' '+y(arr[i]).toFixed(1);o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`};
-  line(A.e200,'var(--e200)',2);line(A.e50,'var(--e50)',1.6);line(A.e20,'var(--e20)',1.2);
+  o+='<g clip-path="url(#pclip)">'; line(A.e200,'var(--e200)',2);line(A.e50,'var(--e50)',1.6);line(A.e20,'var(--e20)',1.2);o+='</g>';
   // my liq / stop
   const lls=[];const hl=(p,c,t)=>{if(!p)return;const yy=y(p);if(yy<pT||yy>pT+pH)return;o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="1.6"/>`;lls.push({y:yy,c,t:`${t} ${fmt(p)}`})};
   hl(S.entry&&Math.abs(S.entry/A.price-1)>0.0005?S.entry:null,'var(--mute)','내 진입가');hl(S.myLiq,'var(--ink)','내 청산가');
