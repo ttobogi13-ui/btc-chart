@@ -114,6 +114,8 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .qc{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;min-width:0;min-height:0;background:var(--bg)}
 .qc:active{border-color:var(--ink)}.qc svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .qs{position:absolute;inset:0}
+.qc.sel{border-color:var(--hi);box-shadow:0 0 0 1px var(--hi) inset}
+.qx{position:absolute;right:3px;top:2px;height:25px;font:inherit;font-size:12px;font-weight:700;color:var(--hiInk);background:var(--hi);border:0;border-radius:5px;padding:0 7px;cursor:pointer}
 .qsel{position:absolute;left:3px;top:2px;height:25px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 2px;max-width:74px}
 #quadBtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg.qn{flex:none}.seg.qn button{padding:4px 9px;min-height:32px;font-size:13px}
@@ -195,7 +197,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
       </div>
       <div class="ohlc" id="ohlc"></div>
       <div class="ohlc" id="lqBar" style="white-space:normal;line-height:1.4"></div>
-      <div class="fig" id="fig"><svg id="svg"></svg><div class="quad" id="quad"><div class="qc" id="q-0" data-i="0"><div class="qs"></div><select class="qsel" aria-label="이 칸의 봉 단위"></select></div><div class="qc" id="q-1" data-i="1"><div class="qs"></div><select class="qsel" aria-label="이 칸의 봉 단위"></select></div><div class="qc" id="q-2" data-i="2"><div class="qs"></div><select class="qsel" aria-label="이 칸의 봉 단위"></select></div><div class="qc" id="q-3" data-i="3"><div class="qs"></div><select class="qsel" aria-label="이 칸의 봉 단위"></select></div></div></div>
+      <div class="fig" id="fig"><svg id="svg"></svg><div class="quad" id="quad"><div class="qc" id="q-0" data-i="0"><div class="qs"></div><select class="qsel" aria-label="이 칸의 봉 단위"></select><button class="qx" aria-label="이 봉 단위를 큰 차트로 보기" hidden>크게 ⤢</button></div><div class="qc" id="q-1" data-i="1"><div class="qs"></div><select class="qsel" aria-label="이 칸의 봉 단위"></select><button class="qx" aria-label="이 봉 단위를 큰 차트로 보기" hidden>크게 ⤢</button></div><div class="qc" id="q-2" data-i="2"><div class="qs"></div><select class="qsel" aria-label="이 칸의 봉 단위"></select><button class="qx" aria-label="이 봉 단위를 큰 차트로 보기" hidden>크게 ⤢</button></div><div class="qc" id="q-3" data-i="3"><div class="qs"></div><select class="qsel" aria-label="이 칸의 봉 단위"></select><button class="qx" aria-label="이 봉 단위를 큰 차트로 보기" hidden>크게 ⤢</button></div></div></div>
     </section>
 
     <aside class="card">
@@ -264,7 +266,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 73 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 74 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -850,7 +852,7 @@ function srCalc(K){const N=K.length,price=K[N-1].c,piv=[],w=N<80?2:5;for(let i=M
   piv.sort((a,b)=>a-b);const cl=[];for(const q of piv){const g=cl[cl.length-1];if(g&&Math.abs(q-g.p)/g.p<0.006){g.sum+=q;g.n++;g.p=g.sum/g.n}else cl.push({p:q,sum:q,n:1})}
   return{res:cl.filter(g=>g.p>price*1.002).slice(0,2),sup:cl.filter(g=>g.p<price*0.998).reverse().slice(0,2)}}
 // 4-way split: 15m / 2h / 4h / 1d mini charts
-const QALL=['5m','15m','1h','2h','4h','1d','3d','1w','1M'],QTF=(()=>{try{const a=JSON.parse(localStorage.getItem('lv-quadtf')||'null');if(Array.isArray(a)&&a.length===4&&a.every(t=>QALL.includes(t)))return a}catch(_){}return ['15m','2h','4h','1d']})(),Q={on:false,n:(()=>{try{const v=+localStorage.getItem('lv-quadn');return v>=2&&v<=4?v:4}catch(_){return 4}})(),k:{},at:0,key:'',dr:0};
+const QALL=['5m','15m','1h','2h','4h','1d','3d','1w','1M'],QTF=(()=>{try{const a=JSON.parse(localStorage.getItem('lv-quadtf')||'null');if(Array.isArray(a)&&a.length===4&&a.every(t=>QALL.includes(t)))return a}catch(_){}return ['15m','2h','4h','1d']})(),Q={sel:null,geo:[],on:false,n:(()=>{try{const v=+localStorage.getItem('lv-quadn');return v>=2&&v<=4?v:4}catch(_){return 4}})(),k:{},at:0,key:'',dr:0};
 async function quadLoad(){const sym=S.sym,ex=S.ex,coin=sym.replace('USDT',''),key=sym+ex;if(Q.key!==key){Q.k={};Q.key=key;quadDraw()}Q.at=Date.now();
   await Promise.all([...new Set(QTF.slice(0,Q.n))].map(async tf=>{try{let k;
     if(ex==='okx'){const j=await getJ(`https://www.okx.com/api/v5/market/candles?instId=${coin}-USDT-SWAP&bar=${OKB[tf]}&limit=300`);k=j.data.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]})).sort((a,b)=>a.t-b.t)}
@@ -890,9 +892,16 @@ function quadDraw(){if(!Q.on)return;Q.dr=Date.now();for(let qi=0;qi<Q.n;qi++){co
     o+=`<rect x="${xx.toFixed(0)}" y="${yy}" width="${w.toFixed(0)}" height="${fs+4}" rx="3" fill="var(--bg)" opacity=".8"/><text x="${(xx+4).toFixed(0)}" y="${yy+fs}" style="font-size:${fs}px;font-weight:600;fill:${q.c}">${t}</text>`}
   o+=`<rect x="${W-mR+1}" y="${py-fs/2-2.5}" width="${mR-2}" height="${fs+5}" rx="3" fill="var(--hi)"/><text x="${W-mR+4}" y="${(py+fs/2-1.5).toFixed(1)}" style="font-size:${fs}px;fill:var(--hiInk);font-weight:700">${fmt(price,price>=1000?(big?1:0):undefined)}</text>`;
   const tr=mtfTrend(K),rv=rsiArr(C)[N-1],tc=tr>0?'var(--up)':tr<0?'var(--dn)':'var(--mute)',rc=rv>=70?'var(--dn)':rv<=30?'var(--up)':'var(--mute)';
-  o+=`<text x="${tx.toFixed(0)}" y="17" style="font-size:${fs+1}px;font-weight:700;fill:${tc}">${tr>0?'▲ 상승':tr<0?'▼ 하락':tr===0?'― 횡보':''} <tspan style="fill:${rc};font-size:${fs}px;font-weight:500">RSI ${rv.toFixed(0)}</tspan></text>`;
+  o+=`<text x="${tx.toFixed(0)}" y="17" style="font-size:${fs+1}px;font-weight:700;fill:${tc}">${tr>0?'▲ 상승':tr<0?'▼ 하락':tr===0?'― 횡보':''} ${Q.sel&&Q.sel.i===qi&&W<240?'':`<tspan style="fill:${rc};font-size:${fs}px;font-weight:500">RSI ${rv.toFixed(0)}</tspan>`}</text>`;
+  Q.geo[qi]={tf,pT,pH,hi,lo,LOG,LR,mL,step,i0,N,K};const isSel=Q.sel&&Q.sel.i===qi&&Q.sel.tf===tf;cell.classList.toggle('sel',!!isSel);cell.querySelector('.qx').hidden=!isSel;
   const dt=t=>{const d=new Date(t);return TF[tf]>=6048e5?`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`:TF[tf]>=72e5?`${d.getMonth()+1}/${d.getDate()}`:`${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}시`};
   [i0+Math.round(VIS*.18),i0+Math.round(VIS*.68)].forEach(i=>o+=`<text x="${x(i).toFixed(1)}" y="${H-3}" text-anchor="middle" style="font-size:${fs-1}px">${dt(K[i].t)}</text>`);
+  if(isSel){const sp=Q.sel.p,sy=y(sp),p2=n=>String(n).padStart(2,'0');let si=N-1;while(si>i0&&K[si].t>Q.sel.t)si--;const sx=x(si),d=new Date(K[si].t),
+      tl2=TF[tf]>=864e5?`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`:`${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`,tw=tl2.length*fs*.6+8,tx3=Math.max(mL,Math.min(mL+pW-tw,sx-tw/2));
+    o+=`<line x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${pT}" y2="${pT+pH}" stroke="var(--ink)" stroke-width=".8" stroke-dasharray="3 3" opacity=".7"/><rect x="${tx3.toFixed(0)}" y="${H-pB}" width="${tw.toFixed(0)}" height="${pB}" fill="var(--ink)"/><text x="${(tx3+4).toFixed(0)}" y="${H-3}" style="font-size:${fs-1}px;fill:var(--bg);font-weight:700">${tl2}</text>`;
+    if(sy>=pT&&sy<=pT+pH){const pc=(sp/price-1)*100,pt=(pc>=0?'+':'')+pc.toFixed(2)+'%',pw=pt.length*fs*.6+8,lx=sx<mL+pW/2?mL+pW-pw-2:mL+2;
+      o+=`<line x1="${mL}" x2="${mL+pW}" y1="${sy.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="var(--ink)" stroke-width=".9" stroke-dasharray="3 3"/><rect x="${W-mR+1}" y="${(sy-fs/2-2.5).toFixed(1)}" width="${mR-2}" height="${fs+5}" rx="3" fill="var(--ink)"/><text x="${W-mR+4}" y="${(sy+fs/2-1.5).toFixed(1)}" style="font-size:${fs}px;fill:var(--bg);font-weight:700">${fmt(sp,sp>=1000?(big?1:0):undefined)}</text>
+      <rect x="${lx.toFixed(0)}" y="${(sy-fs-6).toFixed(1)}" width="${pw.toFixed(0)}" height="${fs+4}" rx="3" fill="var(--bg)" opacity=".85"/><text x="${(lx+4).toFixed(0)}" y="${(sy-5).toFixed(1)}" style="font-size:${fs}px;font-weight:700;fill:${pc>=0?'var(--up)':'var(--dn)'}">${pt}</text>`}}
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${o}</svg>`}}
 function quadSet(on){Q.on=on;$('#qnSeg').hidden=!on;$('#fig').classList.toggle('quadon',on);if(on)quadLayout();$('#quadBtn').setAttribute('aria-pressed',on);$('#ohlc').hidden=on;try{localStorage.setItem('lv-quad',on?'1':'')}catch(_){}if(on){quadDraw();quadLoad()}else draw()}
 function draw(){if(Q.on){S.tlv={};if(S.tl&&S.k&&S.k.length)for(const t of tlCalc(S.k,S.tf))S.tlv[t.sg>0?'dn':'up']=t.v;return}
@@ -1063,9 +1072,14 @@ $('#tmSide').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#tmAuto').addEventListener('click',()=>{TM.auto=true;tmRender(1)});
 ['#tmSl','#tmTp'].forEach(id=>$(id).addEventListener('input',()=>{TM.auto=false;TM.key='';tmRender()}));
 $('#quadBtn').addEventListener('click',()=>quadSet(!Q.on));
-$('#qnSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q.n=+b.dataset.v;try{localStorage.setItem('lv-quadn',Q.n)}catch(_){}quadLayout();quadDraw();quadLoad()});
-$('#quad').addEventListener('click',e=>{if(e.target.closest('.qsel'))return;const c=e.target.closest('.qc');if(!c)return;const tf=QTF[+c.dataset.i];quadSet(false);const b=$(`#tfSeg button[data-v="${tf}"]`);if(b){if(tf!==S.tf)b.click();b.scrollIntoView({block:'nearest',inline:'center'})}});
-$('#quad').addEventListener('change',e=>{const sl=e.target.closest('.qsel');if(!sl)return;QTF[+sl.parentNode.dataset.i]=sl.value;try{localStorage.setItem('lv-quadtf',JSON.stringify(QTF))}catch(_){}sl.blur();quadDraw();quadLoad()});
+$('#qnSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q.n=+b.dataset.v;Q.sel=null;try{localStorage.setItem('lv-quadn',Q.n)}catch(_){}quadLayout();quadDraw();quadLoad()});
+const quadOpen=tf=>{quadSet(false);const b=$(`#tfSeg button[data-v="${tf}"]`);if(b){if(tf!==S.tf)b.click();b.scrollIntoView({block:'nearest',inline:'center'})}};
+$('#quad').addEventListener('click',e=>{if(e.target.closest('.qsel'))return;const c=e.target.closest('.qc');if(!c)return;const i=+c.dataset.i,tf=QTF[i];
+  if(e.target.closest('.qx')){Q.sel=null;quadOpen(tf);return}
+  if(Q.sel&&Q.sel.i===i){Q.sel=null;quadDraw();return}
+  const g=Q.geo[i];if(!g||g.tf!==tf)return;const r=c.getBoundingClientRect(),yy=Math.max(g.pT,Math.min(g.pT+g.pH,e.clientY-r.top)),f=(yy-g.pT)/g.pH,p=g.LOG?g.hi*Math.exp(-f*g.LR):g.hi-f*(g.hi-g.lo),ci=Math.max(g.i0,Math.min(g.N-1,g.i0+Math.floor((e.clientX-r.left-g.mL)/g.step)));
+  Q.sel={i,tf,p,t:g.K[ci].t};quadDraw()});
+$('#quad').addEventListener('change',e=>{const sl=e.target.closest('.qsel');if(!sl)return;QTF[+sl.parentNode.dataset.i]=sl.value;Q.sel=null;try{localStorage.setItem('lv-quadtf',JSON.stringify(QTF))}catch(_){}sl.blur();quadDraw();quadLoad()});
 $('#tfSeg').addEventListener('click',e=>{if(Q.on&&e.target.closest('button'))quadSet(false)});
 addEventListener('resize',()=>{if(Q.on){quadLayout();quadDraw()}});
 const TG=[['bbTog','bb'],['haTog','ha'],['fibTog','fib'],['stTog','st'],['rsiTog','rsiOn'],['macdTog','macd'],['srsiTog','srsi'],['oiTog','oiOn'],['lqTog','lqOn'],['vpTog','vpOn'],['dvTog','dvOn'],['tlTog','tl'],['evTog','evOn']];
