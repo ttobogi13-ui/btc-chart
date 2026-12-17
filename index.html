@@ -254,7 +254,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 67 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 68 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -837,16 +837,20 @@ function draw(){
   const [vT,vH]=PT.v,[oT,oH]=PT.o||[0,0],[mT,mH]=PT.m||[0,0],[sT,sH]=PT.s||[0,0],[rT,rH]=PT.r||[0,0];
   const sep=t=>o+=`<line x1="${mL}" x2="${W}" y1="${t-G/2}" y2="${t-G/2}" stroke="var(--line)"/>`;
   let lo=Infinity,hi=-Infinity;for(let i=i0;i<N;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h)}
-  if(S.bb)for(let i=i0;i<N;i++){hi=Math.max(hi,A.bbU[i]);lo=Math.min(lo,A.bbL[i])}
+  const LOG=TF[S.tf]>=864e5&&lo>0;
+  if(S.bb)for(let i=i0;i<N;i++){hi=Math.max(hi,A.bbU[i]);if(!LOG||A.bbL[i]>lo*0.5)lo=Math.min(lo,A.bbL[i])}
   const CK=S.ha?(()=>{const H=[];for(let i=0;i<N;i++){const k=K[i],c=(k.o+k.h+k.l+k.c)/4,o=i?(H[i-1].o+H[i-1].c)/2:(k.o+k.c)/2;H.push({o,c,h:Math.max(k.h,o,c),l:Math.min(k.l,o,c)})}return H})():K;
   const r0=A.res[0],s0=A.sup[0];if(r0&&r0.p<A.price*1.2)hi=Math.max(hi,r0.p);if(s0&&s0.p>A.price*0.8)lo=Math.min(lo,s0.p);
-  const pd=(hi-lo)*0.05;lo-=pd;hi+=pd;
-  const y=p=>pT+(hi-p)/(hi-lo)*pH,step=plotW/VIS,x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,Math.min(36,step*0.62));
+  if(LOG){const f=Math.pow(hi/lo,0.05);lo/=f;hi*=f}else{const pd=(hi-lo)*0.05;lo-=pd;hi+=pd}
+  const LR=LOG?Math.log(hi/lo):1,PT_=p=>LOG?Math.log(p):p,PI_=v=>LOG?Math.exp(v):v;
+  const y=LOG?(p=>p>0?pT+Math.log(hi/p)/LR*pH:pT+pH+9999):(p=>pT+(hi-p)/(hi-lo)*pH),step=plotW/VIS,x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,Math.min(36,step*0.62));
   let o='';panes.forEach(([k])=>sep(PT[k][0]));
   o+=`<defs><clipPath id="pclip"><rect x="${mL}" y="${pT}" width="${plotW}" height="${pH}"/></clipPath></defs>`;
   // grid + axis
-  const tk=nice((hi-lo)/5);
-  for(let p=Math.ceil(lo/tk)*tk;p<hi;p+=tk)o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${W-mR+6}" y="${y(p)+4}">${fmt(p,p>=1000?0:undefined)}</text>`;
+  const tk=nice((hi-lo)/5),tks=[];
+  if(LOG&&hi/lo>3){for(let e=Math.floor(Math.log10(lo));e<=Math.log10(hi);e++)for(const m of [1,2,5]){const p=m*Math.pow(10,e);if(p>lo&&p<hi)tks.push(p)}}
+  if(tks.length<3){tks.length=0;for(let p=Math.ceil(lo/tk)*tk;p<hi;p+=tk)tks.push(p)}
+  for(const p of tks)o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${W-mR+6}" y="${y(p)+4}">${fmt(p,p>=1000?0:undefined)}</text>`;
   const labs=[];
   // S/R
   const off={up:[],dn:[]};const srl=(g,c)=>{const yy=y(g.p);if(yy<pT){off.up.push(g.p);return}if(yy>pT+pH){off.dn.push(g.p);return}o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="${(1+1.6*g.n/A.maxRes).toFixed(1)}" stroke-dasharray="6 4" opacity=".85"/>`;labs.push({y:yy,c,t:fmt(g.p),ink:'var(--bg)'})};
@@ -865,16 +869,16 @@ function draw(){
    const lvl=r=>upLast?Hh-rg*r:Ll+rg*r,x0=x(Math.min(hI,lI)),xe=mL+plotW;
    const g1=y(lvl(.5)),g2=y(lvl(.618));o+=`<rect x="${x0}" y="${Math.max(pT,Math.min(g1,g2))}" width="${xe-x0}" height="${Math.max(0,Math.min(pT+pH,Math.max(g1,g2))-Math.max(pT,Math.min(g1,g2)))}" fill="#00bcd4" opacity=".09"/>`;
    o+=`<line x1="${x(hI)}" y1="${y(Hh)}" x2="${x(lI)}" y2="${y(Ll)}" stroke="#9aa3ad" stroke-dasharray="2 3"/>`;
-   const fl=[];RL.forEach(([r,c,ext])=>{const p=lvl(r),yy=y(p);if(yy<pT||yy>pT+pH){fibOff.push({y:yy<pT?pT:pT+pH+10,c,t:`${yy<pT?'↑':'↓'} 피보 ${r} ${fmt(p)}`});return}
+   const fl=[];RL.forEach(([r,c,ext])=>{const p=lvl(r),yy=y(p);if(p<=0)return;if(yy<pT||yy>pT+pH){fibOff.push({y:yy<pT?pT:pT+pH+10,c,t:`${yy<pT?'↑':'↓'} 피보 ${r} ${fmt(p)}`});return}
      o+=`<line x1="${ext?mL:x0}" x2="${xe}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="1" ${ext?'stroke-dasharray="5 4"':''} opacity=".85"/>`;fl.push({y:yy,a:yy-3,c,t:`${r} · ${fmt(p)}`})});
    fibL=fl;fibXe=xe}
   // volume profile
-  let poc=null;if(S.vpOn&&N-i0>5){const VB=56,bw=(hi-lo)/VB,up=new Array(VB).fill(0),dn=new Array(VB).fill(0);
-    for(let i=i0;i<N;i++){const k=K[i],a=Math.max(0,Math.floor((k.l-lo)/bw)),b=Math.min(VB-1,Math.floor((k.h-lo)/bw)),n=b-a+1;if(n<=0)continue;const per=k.v/n,arr=k.c>=k.o?up:dn;for(let j=a;j<=b;j++)arr[j]+=per}
+  let poc=null;if(S.vpOn&&N-i0>5){const VB=56,l0=PT_(lo),bw=(PT_(hi)-l0)/VB,up=new Array(VB).fill(0),dn=new Array(VB).fill(0);
+    for(let i=i0;i<N;i++){const k=K[i],a=Math.max(0,Math.floor((PT_(k.l)-l0)/bw)),b=Math.min(VB-1,Math.floor((PT_(k.h)-l0)/bw)),n=b-a+1;if(n<=0)continue;const per=k.v/n,arr=k.c>=k.o?up:dn;for(let j=a;j<=b;j++)arr[j]+=per}
     let mx=0,mi=-1;for(let j=0;j<VB;j++){const t=up[j]+dn[j];if(t>mx){mx=t;mi=j}}
-    if(mx>0){const L=plotW*0.26,R=mL+plotW,bh=pH/VB;for(let j=0;j<VB;j++){const t=up[j]+dn[j];if(!t)continue;const yy=y(lo+(j+1)*bw),lu=up[j]/mx*L,ld=dn[j]/mx*L;
+    if(mx>0){const L=plotW*0.26,R=mL+plotW,bh=pH/VB;for(let j=0;j<VB;j++){const t=up[j]+dn[j];if(!t)continue;const yy=y(PI_(l0+(j+1)*bw)),lu=up[j]/mx*L,ld=dn[j]/mx*L;
       o+=`<rect x="${(R-lu).toFixed(1)}" y="${yy.toFixed(1)}" width="${lu.toFixed(1)}" height="${Math.max(1,bh-1).toFixed(1)}" fill="var(--up)" opacity="${j===mi?.6:.32}"/><rect x="${(R-lu-ld).toFixed(1)}" y="${yy.toFixed(1)}" width="${ld.toFixed(1)}" height="${Math.max(1,bh-1).toFixed(1)}" fill="var(--dn)" opacity="${j===mi?.6:.32}"/>`}
-      poc=lo+(mi+.5)*bw;o+=`<line x1="${mL}" x2="${R}" y1="${y(poc).toFixed(1)}" y2="${y(poc).toFixed(1)}" stroke="#ffd54f" stroke-width="1" stroke-dasharray="2 3" opacity=".9"/>`}}
+      poc=PI_(l0+(mi+.5)*bw);o+=`<line x1="${mL}" x2="${R}" y1="${y(poc).toFixed(1)}" y2="${y(poc).toFixed(1)}" stroke="#ffd54f" stroke-width="1" stroke-dasharray="2 3" opacity=".9"/>`}}
   // economic events (vertical lines)
   if(S.evOn&&TF[S.tf]<=144e5&&CAL.ev.length){const tl=K[NN-1].t,ms=TF[S.tf];for(const ev of CAL.ev){const fi=NN-1+(ev.t-tl)/ms;if(fi<i0-.5||fi>i0+VIS-.5)continue;const X=mL+(fi-i0+.5)*step;
     o+=`<line x1="${X.toFixed(1)}" x2="${X.toFixed(1)}" y1="${pT}" y2="${pT+pH}" stroke="#c792ea" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/><text x="${(X+3).toFixed(1)}" y="${pT+pH-4}" style="fill:#c792ea;stroke:none;font-size:10px;font-weight:700">${ev.s}</text>`}}
@@ -895,14 +899,16 @@ function draw(){
   const lls=[];
   // auto trendlines: anchor at the extreme pivot, tangent to later pivots
   S.tlv={};
-  if(S.tl&&N-i0>20){const w=Math.max(2,Math.round((N-i0)/25)),ph=[],pl=[];
-    for(let i=i0+w;i<N-w;i++){let h=1,l=1;for(let j=i-w;j<=i+w;j++){if(K[j].h>K[i].h)h=0;if(K[j].l<K[i].l)l=0}if(h)ph.push(i);if(l)pl.push(i)}
-    const tl=(pv,g,sg,c,nm)=>{if(pv.length<2)return;let a=pv[0];for(const i of pv)if(sg*(g(i)-g(a))>0)a=i;let b=-1,bs=0;
-      for(const i of pv){if(i<a+2*w)continue;const sl=(g(i)-g(a))/(i-a);if(b<0||sg*(sl-bs)>0){b=i;bs=sl}}
-      if(b<0||sg*bs>=0)return;const at=i=>g(a)+bs*(i-a),n=N-1,ie=i0+VIS-.5,v=at(n),brk=sg*(K[n].c-v)>0;
-      o+=`<g clip-path="url(#pclip)"><line x1="${x(a).toFixed(1)}" y1="${y(g(a)).toFixed(1)}" x2="${x(ie).toFixed(1)}" y2="${y(at(ie)).toFixed(1)}" stroke="${c}" stroke-width="1.8"/><circle cx="${x(a).toFixed(1)}" cy="${y(g(a)).toFixed(1)}" r="3" fill="${c}"/><circle cx="${x(b).toFixed(1)}" cy="${y(g(b)).toFixed(1)}" r="3" fill="${c}"/></g>`;
-      if(N===NN)S.tlv[sg>0?'dn':'up']=v;const yy=y(v);if(yy>=pT&&yy<=pT+pH)lls.push({y:yy,c,t:`${nm} ${fmt(v)}${brk?(sg>0?' 돌파':' 이탈'):''}`})};
-    tl(ph,i=>K[i].h,1,'#ff7043','하락 추세선');tl(pl,i=>K[i].l,-1,'#26c6da','상승 추세선')}
+  if(S.tl&&NN>20){const M=Math.min(180,NN),s0=NN-M,w=Math.max(2,Math.round(M/25)),ph=[],pl=[],LG=TF[S.tf]>=864e5,F=LG?Math.log:(v=>v),FI=LG?Math.exp:(v=>v);
+    for(let i=s0+w;i<NN-w;i++){let h=1,l=1;for(let j=i-w;j<=i+w;j++){if(K[j].h>K[i].h)h=0;if(K[j].l<K[i].l)l=0}if(h)ph.push(i);if(l)pl.push(i)}
+    let tol=0;for(let i=s0;i<NN;i++)tol+=F(K[i].h)-F(K[i].l);tol=tol/M*0.25;
+    // from every pivot, the tangent to later pivots is the one line nothing pokes through; keep the one most pivots touch, then the one nearest the current price
+    const tl=(pv,g,sg,c,nm)=>{let best=null;for(const a0 of pv){let b0=-1,s1=0;for(const i of pv){if(i<a0+2*w)continue;const sl=(g(i)-g(a0))/(i-a0);if(b0<0||sg*(sl-s1)>0){b0=i;s1=sl}}
+        if(b0<0||sg*s1>=0)continue;let t=0;for(const i of pv)if(i>=a0&&Math.abs(g(i)-g(a0)-s1*(i-a0))<=tol)t++;const sc=t*1e6-Math.abs(g(a0)+s1*(NN-1-a0)-F(K[NN-1].c))/(tol||1);if(!best||sc>best.sc)best={a:a0,b:b0,bs:s1,sc}}
+      if(!best)return;const {a,b,bs}=best,at=i=>FI(g(a)+bs*(i-a)),n=NN-1,ie=i0+VIS-.5,ia=Math.max(a,i0-1),v=at(n),brk=sg*(K[n].c-v)>0;
+      o+=`<g clip-path="url(#pclip)"><line x1="${x(ia).toFixed(1)}" y1="${y(at(ia)).toFixed(1)}" x2="${x(ie).toFixed(1)}" y2="${y(at(ie)).toFixed(1)}" stroke="${c}" stroke-width="1.8"/><circle cx="${x(a).toFixed(1)}" cy="${y(at(a)).toFixed(1)}" r="3" fill="${c}"/><circle cx="${x(b).toFixed(1)}" cy="${y(at(b)).toFixed(1)}" r="3" fill="${c}"/></g>`;
+      S.tlv[sg>0?'dn':'up']=v;const yy=y(v);if(yy>=pT&&yy<=pT+pH)lls.push({y:yy,c,t:`${nm} ${fmt(v)}${brk?(sg>0?' 돌파':' 이탈'):''}`})};
+    tl(ph,i=>F(K[i].h),1,'#ff7043','하락 추세선');tl(pl,i=>F(K[i].l),-1,'#26c6da','상승 추세선')}
   // my liq / stop
   const hl=(p,c,t)=>{if(!p)return;const yy=y(p);if(yy<pT||yy>pT+pH)return;o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="1.6"/>`;lls.push({y:yy,c,t:`${t} ${fmt(p)}`})};
   hl(S.entry&&Math.abs(S.entry/A.price-1)>0.0005?S.entry:null,'var(--mute)','내 진입가');hl(S.myLiq,'var(--ink)','내 청산가');
@@ -964,7 +970,7 @@ function draw(){
   // hover
   const hi_=S.hover!=null&&S.hover>=i0?S.hover:N-1;
   if(S.hover!=null&&S.hover>=i0)o+=`<line x1="${x(hi_)}" x2="${x(hi_)}" y1="${pT}" y2="${H-22}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
-  S.hyP=null;if(S.hy!=null&&S.hy>=pT&&S.hy<=pT+pH){const hp=hi-(S.hy-pT)/pH*(hi-lo);S.hyP=hp;const dp=(hp/A.price-1)*100,yy=Math.max(pT+15,Math.min(pT+pH-15,S.hy));
+  S.hyP=null;if(S.hy!=null&&S.hy>=pT&&S.hy<=pT+pH){const hp=LOG?hi*Math.exp(-(S.hy-pT)/pH*LR):hi-(S.hy-pT)/pH*(hi-lo);S.hyP=hp;const dp=(hp/A.price-1)*100,yy=Math.max(pT+15,Math.min(pT+pH-15,S.hy));
     o+=`<line x1="${mL}" x2="${W-mR+2}" y1="${S.hy}" y2="${S.hy}" stroke="var(--ink)" stroke-width=".8" stroke-dasharray="4 3"/><rect x="${W-mR+2}" y="${yy-15}" width="${mR-4}" height="30" rx="3" fill="var(--ink)"/><text x="${W-mR+5}" y="${yy-3}" style="fill:var(--bg);font-size:11px;font-weight:700;stroke:none">${fmt(hp)}</text><text x="${W-mR+5}" y="${yy+11}" style="fill:${dp>=0?'var(--up)':'var(--dn)'};font-size:10.5px;font-weight:700;stroke:none">${dp>=0?'+':''}${dp.toFixed(2)}%</text>`}
   svg.innerHTML=o;
   const k=K[hi_],d=new Date(k.t);
