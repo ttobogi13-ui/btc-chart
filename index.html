@@ -111,14 +111,32 @@ aside .seg button,aside .btn{font-size:12px;min-height:32px;padding:5px 12px}
 .seg.qn{flex:none}.seg.qn button{padding:4px 9px;min-height:32px;font-size:13px}
 svg text{font-size:12px;fill:var(--mute);font-family:inherit;font-variant-numeric:tabular-nums}
 h2{font-size:14px;margin:0 0 6px;letter-spacing:-.01em}
-.verdict{border-radius:8px;padding:8px 10px;margin-bottom:10px;background:var(--panel)}
-.verdict strong{font-size:16px;display:block;line-height:1.2}
-.verdict p{margin:2px 0 0;font-size:11px;line-height:1.45;color:var(--mute)}
-.sig{list-style:none;margin:0;padding:0}
-.sig li{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:5px 0;line-height:1.4;border-top:1px solid var(--line)}
-.sig .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;grid-row:span 2}
-.sig b{font-weight:500;font-size:13px}
-.sig small{color:var(--mute);font-size:11px}
+.sig .cnt{display:flex;gap:6px;margin:2px 0 8px}
+.sig .cnt span{flex:1;text-align:center;font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:5px 0;line-height:1.25}
+.sig .cnt b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.sig .sec{font-size:11px;color:var(--mute);margin:10px 0 2px}
+.sig .rw{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.4;cursor:pointer}
+.sig .sec+.rw{border-top:0}
+.sig .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.sig .rw b{font-weight:600;white-space:nowrap}
+.sig .rw i{font-style:normal;margin-left:auto;color:#c5cad1;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sig small{display:none;width:100%;color:var(--mute);font-size:11.5px;line-height:1.5;margin-top:3px}
+.sig .open small{display:block}
+.sig .rw small{padding-left:17px}
+.sig .sq{border:1px solid var(--line);border-radius:10px;padding:9px 10px 8px;margin-top:4px;cursor:pointer}
+.sig .sq .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
+.sig .sq .bar{display:flex;align-items:center;gap:6px}
+.sig .sq .side{flex:1;display:flex;gap:3px}.sig .sq .side.l{flex-direction:row-reverse}
+.sig .sq .side i{flex:1;height:12px;border-radius:3px;background:#232a33}
+.sig .sq .mid{width:2px;height:20px;background:var(--mute);border-radius:1px}
+.sig .sq .why{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px;gap:10px;line-height:1.4}
+.sig .sq .why span:last-child{text-align:right}
+.sig .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sig .chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;display:flex;align-items:center;gap:6px;color:#c5cad1;white-space:nowrap;cursor:pointer}
+.sig .chip.on{border-color:var(--mute)}
+.sig .chip .dot{width:7px;height:7px}.sig .chip b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.sig .det{font-size:11.5px;color:var(--mute);margin:6px 0 0;line-height:1.5}.sig .det b{color:var(--ink);font-weight:600}
+.sig .ft{font-size:11px;color:var(--mute);margin:10px 0 0}
 .ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
 .calc{margin-top:12px;padding-top:10px;border-top:2px solid var(--ink)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
@@ -194,9 +212,8 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     </section>
 
     <aside class="card">
-      <div class="verdict" id="verdict"></div>
       <div id="sigBox"><h2 class="fh" data-fold="sig">진입 전 점검<span class="car"></span></h2>
-      <ul class="sig fb" id="sig"></ul></div>
+      <div class="sig fb" id="sig"></div></div>
       <div class="calc">
         <h2 style="display:flex;justify-content:space-between;align-items:center">내 포지션 점검 <span style="display:flex;gap:6px"><button class="btn" id="okxBtn" style="font-size:11px;min-height:26px;padding:2px 10px;font-weight:700">OKX 연동</button><button class="btn" id="posClear" style="font-size:11px;min-height:26px;padding:2px 10px;font-weight:400">입력 지우기</button></span></h2>
         <div class="okxf" id="okxForm" hidden>
@@ -268,7 +285,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 95 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 96 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -436,46 +453,50 @@ function render(){
 
 const N_=A=>A.bbU.length-1;
 const lsP=r=>{const l=Math.round(r/(r+1)*100);return [l,100-l]};
+// entry check: what needs a look as one-line rows, squeeze risk as a long-vs-short bar, the rest as chips.
+// Each item is {c: ok|warn|bad, t: row title, nm: chip name, v: short value, d: full explanation shown on tap}.
+const SIGO=new Set();
 function signals(){
-  const A=S.A,p=A.price,L=[];
-  const tr=A.trend==='상승'?['ok','상승 추세',`종가가 EMA 50·200 위, EMA 50 기울기 ${pct(A.s50*100)}`]:A.trend==='하락'?['bad','하락 추세','종가가 EMA 50·200 아래. 롱은 역추세 매매가 됩니다']:['warn','횡보 구간','이동평균선이 엉켜 방향성이 약합니다. 배율을 낮추세요'];
-  L.push(tr);
-  {const n=N_(A),d=(A.dvs||[]).filter(v=>n-v.b<=10).sort((p_,q_)=>q_.b-p_.b)[0];if(d)L.push(['warn',d.bear?'약세 다이버전스':'강세 다이버전스',d.bear?`${n-d.b}봉 전 가격은 고점을 높였지만 RSI는 낮아졌습니다. 상승 힘이 빠지는 중이라 추격 롱은 위험합니다`:`${n-d.b}봉 전 가격은 저점을 낮췄지만 RSI는 높아졌습니다. 하락 힘이 빠지는 중이라 추격 숏은 위험합니다`])}
-  {const m=mtfSum();if(m)L.push(m.al?[m.dir>0?'ok':'bad',`15분~4시간 추세 정렬 (${m.dir>0?'상승':'하락'})`,`네 봉이 모두 ${m.dir>0?'상승':'하락'} 방향입니다`]:['warn','타임프레임 엇갈림',m.msg])}
-  {const n=N_(A),d=A.sdir[n];let f=0;for(let i=n;i>0&&A.sdir[i]===d;i--)f++;
-   L.push(d===1?['ok','슈퍼트렌드 매수 구간',`${f}봉째 유지, 이탈 기준 ${fmt(A.st[n])}`]:['bad','슈퍼트렌드 매도 구간',`${f}봉째 유지, 돌파 기준 ${fmt(A.st[n])}`])}
-  {const n=N_(A),h=A.mhist,cx=[1,2,3].some(j=>n-j>=0&&Math.sign(h[n-j+1])!==Math.sign(h[n-j]));
-   L.push(h[n]>0?[cx?'ok':h[n]<h[n-1]?'warn':'ok',cx?'MACD 골든크로스':'MACD 상승 우위',cx?'최근 3봉 안에 시그널선 위로 교차':h[n]<h[n-1]?'히스토그램이 줄어 상승 힘이 약해지는 중':'히스토그램 확대 중']:[cx?'warn':'warn',cx?'MACD 데드크로스':'MACD 하락 우위',cx?'최근 3봉 안에 시그널선 아래로 교차':h[n]>h[n-1]?'하락 힘이 약해지는 중':'히스토그램 확대 중'])}
-  {const n=N_(A),k=A.sK[n],d=A.sD[n];
-   L.push(k>80?['warn','스토캐스틱 RSI 과매수',`K ${k.toFixed(1)} / D ${d.toFixed(1)}. 신규 롱은 불리합니다`]:k<20?['warn','스토캐스틱 RSI 과매도',`K ${k.toFixed(1)} / D ${d.toFixed(1)}. 신규 숏은 불리합니다`]:['ok','스토캐스틱 RSI 중립',`K ${k.toFixed(1)} / D ${d.toFixed(1)}`])}
-  L.push(A.vr>1.5?['ok','거래량 활발',`직전 봉 거래량이 20봉 평균의 ${A.vr.toFixed(1)}배`]:A.vr<0.7?['warn','거래량 한산',`평균의 ${A.vr.toFixed(1)}배. 돌파가 나와도 신뢰도가 낮습니다`]:['ok','거래량 보통',`평균의 ${A.vr.toFixed(1)}배`]);
-  const r=A.res[0],s=A.sup[0];
-  if(r&&s){const dr=(r.p/p-1)*100,ds=(1-s.p/p)*100;L.push(Math.min(dr,ds)<1?['warn','주요 가격대 근접',`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(s.p)} (−${ds.toFixed(1)}%)`]:['ok','지지·저항 여유',`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(s.p)} (−${ds.toFixed(1)}%)`])}
-  if(S.fund!=null){const f=S.fund*100;L.push(f>0.03?['bad','펀딩비 과열',`${f.toFixed(4)}%. 롱이 몰려 롱 청산 위험이 큽니다`]:f<-0.01?['warn','숏 쏠림',`${f.toFixed(4)}%. 급등(숏 스퀴즈) 가능성`]:['ok','펀딩비 정상',`${f.toFixed(4)}% (기준 0.01%)`])}
-  if(A.oiCh!=null)L.push(A.oiCh>8?['bad','레버리지 급증',`미결제약정 ${pct(A.oiCh,1)}. 큰 청산이 연쇄로 나올 수 있습니다`]:A.oiCh>4?['warn','레버리지 증가',`미결제약정 ${pct(A.oiCh,1)}`]:['ok','레버리지 안정',`미결제약정 ${pct(A.oiCh,1)}`]);
-  if(S.ls!=null){const [lp,sp]=lsP(S.ls),t=`롱 ${lp}% · 숏 ${sp}% (계정 수 기준${S.ex==='okx'&&S.lsSrc==='binance'?', 바이낸스 값':''})`;L.push(S.ls>2?['warn','개인 롱 쏠림',`${t}. 반대로 움직일 때가 많습니다`]:S.ls<0.7?['warn','개인 숏 쏠림',`${t}. 급등(숏 스퀴즈) 주의`]:['ok','포지션 균형',t])}
-  {const n=N_(A),u=A.bbU[n],l=A.bbL[n],pb=(p-l)/(u-l||1);
-   L.push(p>u?['warn','볼린저 상단 돌파',`상단 ${fmt(u)} 위. 단기 과열이라 추격 롱은 위험합니다`]:p<l?['warn','볼린저 하단 이탈',`하단 ${fmt(l)} 아래. 투매 구간이라 추격 숏은 위험합니다`]:A.bbSq?['warn','밴드 수축',`변동폭이 최근 최저 수준입니다. 곧 한쪽으로 크게 움직일 수 있습니다`]:['ok','볼린저 밴드 안',`밴드 안 ${Math.round(pb*100)}% 위치 (하단 ${fmt(l)} / 상단 ${fmt(u)})`])}
-  {const f=S.fund==null?null:S.fund*100,ls=S.ls,oi=A.oiCh;const LL=(LQ[S.sym]||[]).filter(z=>Date.now()-z.t<=36e5),lqL=LL.reduce((a,z)=>a+(z.side==='long'?z.usd:0),0),lqS=LL.reduce((a,z)=>a+(z.side==='short'?z.usd:0),0),lqMin=S.sym==='BTCUSDT'?5e5:2e5;
-   const sq=(side)=>{const hit=[];let sc=0;const lg=side==='long';
-     if(ls!=null&&(lg?ls>2:ls<0.8)){sc++;hit.push(lg?`롱 쏠림(${lsP(ls)[0]}%)`:`숏 쏠림(${lsP(ls)[1]}%)`)}
-     else if(ls!=null&&(lg?ls>1.5:ls<1)){sc+=.5;hit.push(lg?`롱 우세(${lsP(ls)[0]}%)`:`숏 우세(${lsP(ls)[1]}%)`)}
-     if(f!=null&&(lg?f>0.03:f<-0.005)){sc++;hit.push(`펀딩비 ${lg?'과열':'마이너스'}(${f.toFixed(4)}%)`)}
-     else if(f!=null&&(lg?f>0.015:f<0.005)){sc+=.5;hit.push(`펀딩비 ${lg?'높음':'낮음'}(${f.toFixed(4)}%)`)}
-     if(oi!=null&&oi>4){sc++;hit.push(`레버리지 증가(미결제약정 ${pct(oi,1)})`)}
-     {const a=lg?lqL:lqS,b=lg?lqS:lqL;if(a>=lqMin&&a>b*2){sc++;hit.push(`최근 1시간 ${lg?'롱':'숏'} 청산 ${usdS(a)} 몰림`)}}
-     return {sc,hit}};
-   const lq=sq('long'),sq2=sq('short');
-   const item=(r,name,what)=>{const lvl=r.sc>=3?['bad','높음']:r.sc>=2?['warn','주의']:['ok','낮음'];
-     return [lvl[0],`${name} 위험 ${lvl[1]}`,(r.hit.length?'해당: '+r.hit.join(', '):'해당 조건 없음')+(r.sc>=2?`. ${what}`:'')]};
-   L.push(item(lq,'롱 스퀴즈','급락하면 롱 청산이 연쇄로 터져 낙폭이 커질 수 있습니다. 롱은 배율을 낮추세요'));
-   L.push(item(sq2,'숏 스퀴즈','급등하면 숏 청산이 연쇄로 터져 상승폭이 커질 수 있습니다. 숏은 배율을 낮추세요'))}
-  {const LL=(LQ[S.sym]||[]).filter(z=>Date.now()-z.t<=36e5);if(S.live&&LL.length){const l=LL.reduce((a,z)=>a+(z.side==='long'?z.usd:0),0),sh=LL.reduce((a,z)=>a+(z.side==='short'?z.usd:0),0),big=S.sym==='BTCUSDT'?5e5:2e5;
-   L.push(l>=big&&l>sh*3?['warn','롱 청산 몰림',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}. 투매가 이어지거나 곧 반등할 수 있는 자리입니다`]:sh>=big&&sh>l*3?['warn','숏 청산 몰림',`최근 1시간 숏 ${usdS(sh)} · 롱 ${usdS(l)}. 급등이 이어지거나 곧 되돌릴 수 있는 자리입니다`]:['ok','실제 청산 균형',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}`])}}
-  $('#sig').innerHTML=L.map(([c,t,d])=>`<li><span class="dot ${c}"></span><b>${t}</b><small>${d}</small></li>`).join('');
-  const bad=L.filter(x=>x[0]==='bad').length,warn=L.filter(x=>x[0]==='warn').length;
-  const v=bad>=2||(bad&&warn>=2)?['bad','진입 위험','위험 신호가 여럿입니다. 관망하거나 배율을 크게 낮추세요.']:bad||warn>=2?['warn','신중히 진입','주의 신호가 있습니다. 배율을 낮추고 손절을 먼저 정하세요.']:['ok','환경 양호','큰 경고는 없습니다. 그래도 손절 원칙은 지키세요.'];
-  $('#verdict').innerHTML=`<strong style="color:${cssv(v[0])}">${v[1]}</strong><p>위험 ${bad}개, 주의 ${warn}개. ${v[2]}</p>`;
+  const A=S.A,p=A.price,L=[],n=N_(A);
+  L.push(A.trend==='상승'?{c:'ok',t:'상승 추세',nm:'추세',v:'상승',d:`종가가 EMA 50·200 위, EMA 50 기울기 ${pct(A.s50*100)}`}
+    :A.trend==='하락'?{c:'bad',t:'하락 추세',nm:'추세',v:'EMA 50·200 아래',d:'종가가 EMA 50·200 아래. 롱은 역추세 매매가 됩니다'}
+    :{c:'warn',t:'횡보 구간',nm:'추세',v:'이동평균선 엉킴',d:'이동평균선이 엉켜 방향성이 약합니다. 배율을 낮추세요'});
+  {const d=(A.dvs||[]).filter(v=>n-v.b<=10).sort((p_,q_)=>q_.b-p_.b)[0];if(d)L.push({c:'warn',t:d.bear?'약세 다이버전스':'강세 다이버전스',nm:'다이버전스',v:`${n-d.b}봉 전`,d:d.bear?'가격은 고점을 높였지만 RSI는 낮아졌습니다. 상승 힘이 빠지는 중이라 추격 롱은 위험합니다':'가격은 저점을 낮췄지만 RSI는 높아졌습니다. 하락 힘이 빠지는 중이라 추격 숏은 위험합니다'})}
+  {const m=mtfSum();if(m){const mc=mtfCur(),ar=MTF.map(t=>mc[t]>0?'↑':mc[t]<0?'↓':'→').join(' ');
+    L.push(m.al?{c:m.dir>0?'ok':'bad',t:`15분~4시간 ${m.dir>0?'상승':'하락'} 정렬`,nm:'15분~4시간',v:m.dir>0?'상승 정렬':'네 봉 모두 하락',d:`네 봉이 모두 ${m.dir>0?'상승':'하락'} 방향입니다`}
+      :{c:'warn',t:'봉 방향 엇갈림',nm:'15분~4시간',v:ar,d:`15분 · 1시간 · 2시간 · 4시간 순서입니다. ${m.msg}`})}}
+  const r=A.res[0],sp=A.sup[0];
+  if(r&&sp){const dr=(r.p/p-1)*100,ds=(1-sp.p/p)*100,near=Math.min(dr,ds)<1;L.push({c:near?'warn':'ok',t:'가격대 근접',nm:'지지·저항',v:near?`저항 +${dr.toFixed(1)}% · 지지 −${ds.toFixed(1)}%`:'여유',d:`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(sp.p)} (−${ds.toFixed(1)}%)${near?'. 벽이 1% 안에 있어 바로 막힐 수 있습니다':''}`})}
+  {const u=A.bbU[n],l=A.bbL[n],pb=(p-l)/(u-l||1);
+   L.push(p>u?{c:'warn',t:'볼린저 상단 돌파',nm:'볼린저',v:`상단 ${fmt(u)} 위`,d:'단기 과열이라 추격 롱은 위험합니다'}
+     :p<l?{c:'warn',t:'볼린저 하단 이탈',nm:'볼린저',v:`하단 ${fmt(l)} 아래`,d:'투매 구간이라 추격 숏은 위험합니다'}
+     :A.bbSq?{c:'warn',t:'볼린저 밴드 수축',nm:'볼린저',v:'곧 큰 움직임',d:'변동폭이 최근 최저 수준입니다. 곧 한쪽으로 크게 움직일 수 있습니다'}
+     :{c:'ok',t:'볼린저 밴드 안',nm:'볼린저',v:`밴드 안 ${Math.round(pb*100)}%`,d:`하단 ${fmt(l)} / 상단 ${fmt(u)} 사이입니다`})}
+  L.push(A.vr<0.7?{c:'warn',t:'거래량 한산',nm:'거래량',v:`평균의 ${A.vr.toFixed(1)}배`,d:'돌파가 나와도 신뢰도가 낮습니다'}
+    :{c:'ok',t:A.vr>1.5?'거래량 활발':'거래량 보통',nm:'거래량',v:`${A.vr.toFixed(1)}배`,d:`직전 봉 거래량이 20봉 평균의 ${A.vr.toFixed(1)}배입니다`});
+  // squeeze risk per side: one point per condition (crowding, funding, open interest, liquidations in the last hour), half for a mild one
+  const f=S.fund==null?null:S.fund*100,ls=S.ls,oi=A.oiCh,LL=(LQ[S.sym]||[]).filter(z=>Date.now()-z.t<=36e5),lqL=LL.reduce((a,z)=>a+(z.side==='long'?z.usd:0),0),lqS=LL.reduce((a,z)=>a+(z.side==='short'?z.usd:0),0),lqMin=S.sym==='BTCUSDT'?5e5:2e5;
+  const sq=lg=>{const hit=[];let sc=0;
+    if(ls!=null&&(lg?ls>2:ls<0.8)){sc++;hit.push(lg?`롱 쏠림 ${lsP(ls)[0]}%`:`숏 쏠림 ${lsP(ls)[1]}%`)}
+    else if(ls!=null&&(lg?ls>1.5:ls<1)){sc+=.5;hit.push(lg?`롱 우세 ${lsP(ls)[0]}%`:`숏 우세 ${lsP(ls)[1]}%`)}
+    if(f!=null&&(lg?f>0.03:f<-0.005)){sc++;hit.push(`펀딩비 ${lg?'과열':'마이너스'}`)}
+    else if(f!=null&&(lg?f>0.015:f<0.005)){sc+=.5;hit.push(`펀딩비 ${lg?'높음':'낮음'}`)}
+    if(oi!=null&&oi>4){sc++;hit.push(`미결제약정 ${pct(oi,1)}`)}
+    {const a=lg?lqL:lqS,b=lg?lqS:lqL;if(a>=lqMin&&a>b*2){sc++;hit.push(`${lg?'롱':'숏'} 청산 ${usdS(a)}`)}}
+    return {sc,hit,c:sc>=3?'bad':sc>=2?'warn':'ok',lv:sc>=3?'높음':sc>=2?'주의':'낮음'}};
+  const QL=sq(true),QS=sq(false);
+  const cnt=c=>L.filter(x=>x.c===c).length+(QL.c===c?1:0)+(QS.c===c?1:0),look=L.filter(x=>x.c!=='ok').sort((a,b)=>(a.c==='bad'?0:1)-(b.c==='bad'?0:1)),fine=L.filter(x=>x.c==='ok');
+  const seg=q=>[0,1,2,3].map(k=>`<i style="${k<Math.floor(q.sc)?`background:var(--${q.c})`:k<q.sc?`background:linear-gradient(var(--sqd),var(--${q.c}) 50%,#232a33 50%)`:''}"></i>`).join('');
+  const op=k=>SIGO.has(k);
+  $('#sig').innerHTML=`<div class="cnt"><span><b style="color:var(--bad)">${cnt('bad')}</b>위험</span><span><b style="color:var(--warn)">${cnt('warn')}</b>주의</span><span><b style="color:var(--ok)">${cnt('ok')}</b>양호</span></div>
+  ${look.length?`<div class="sec">살펴볼 것</div>${look.map(x=>`<div class="rw${op(x.nm)?' open':''}" data-k="${x.nm}"><span class="dot ${x.c}"></span><b>${x.t}</b><i>${x.v}</i><small>${x.d}</small></div>`).join('')}`:''}
+  <div class="sec">스퀴즈 위험 (칸이 많이 찰수록 위험)</div>
+  <div class="sq${op('sq')?' open':''}" data-k="sq"><div class="top"><span>롱 스퀴즈 <b style="color:var(--${QL.c})">${QL.lv}</b></span><span><b style="color:var(--${QS.c})">${QS.lv}</b> 숏 스퀴즈</span></div>
+    <div class="bar"><div class="side l" style="--sqd:270deg">${seg(QL)}</div><div class="mid"></div><div class="side" style="--sqd:90deg">${seg(QS)}</div></div>
+    <div class="why"><span>${QL.hit.join(' · ')||'해당 없음'}</span><span>${QS.hit.join(' · ')||'해당 없음'}</span></div>
+    <small>롱 스퀴즈는 급락할 때 롱 청산이 연쇄로 터져 낙폭이 커지는 것이고, 숏 스퀴즈는 급등할 때 숏 청산이 연쇄로 터져 상승폭이 커지는 것입니다. 쏠림, 펀딩비, 미결제약정 증가, 최근 1시간 청산 몰림 네 가지를 봅니다. 주의 이상이면 그 방향은 배율을 낮추세요.</small></div>
+  ${fine.length?`<div class="sec">양호</div><div class="chips">${fine.map(x=>`<span class="chip${op(x.nm)?' on':''}" data-k="${x.nm}"><span class="dot ok"></span>${x.nm} <b>${x.v}</b></span>`).join('')}</div>${fine.filter(x=>op(x.nm)).map(x=>`<p class="det"><b>${x.nm}</b> ${x.d}</p>`).join('')}`:''}
+  <p class="ft">항목을 누르면 자세한 설명이 펼쳐집니다</p>`;
 }
 
 function position(){
@@ -1075,6 +1096,8 @@ srvBadge();if(SV.srv.on){srvPoll();}setInterval(()=>{if(!document.hidden){srvPol
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SV.srv.on)srvPoll()});
 // the large-trade box (v89-91) was removed; drop what it stored on this device
 try{['lv-bt','lv-btmin','lv-btwin'].forEach(k=>localStorage.removeItem(k))}catch(_){}
+// entry check: tap an item to open or close its explanation (kept across the frequent re-renders)
+$('#sig').addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)return;const k=el.dataset.k;SIGO.has(k)?SIGO.delete(k):SIGO.add(k);if(S.A)signals()});
 // keep the screen awake while the app is visible; the browser drops the lock whenever the page is hidden, so ask again on return
 let WK=null;const wkSync=async()=>{try{if(S.wk&&!document.hidden){if(!WK&&navigator.wakeLock){WK=await navigator.wakeLock.request('screen');WK.addEventListener('release',()=>{WK=null})}}else if(WK){const w=WK;WK=null;await w.release()}}catch(_){WK=null}};
 document.addEventListener('visibilitychange',wkSync);
