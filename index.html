@@ -115,6 +115,7 @@ h2{font-size:14px;margin:0 0 6px;letter-spacing:-.01em}
 .verdict strong{font-size:16px;display:block;line-height:1.2}
 .verdict p{margin:2px 0 0;font-size:11px;line-height:1.45;color:var(--mute)}
 .sig{list-style:none;margin:0;padding:0}
+.sig li.sqb{display:block;padding:7px 0 8px}.sqb .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}.sqb .bar{display:flex;align-items:center;gap:5px}.sqb .side{flex:1;display:flex;gap:3px}.sqb .side.l{flex-direction:row-reverse}.sqb .side i{flex:1;height:6px;border-radius:3px;background:#232a33}.sqb .mid{width:2px;height:12px;background:var(--mute);border-radius:1px}
 .sig li{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:5px 0;line-height:1.4;border-top:1px solid var(--line)}
 .sig .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;grid-row:span 2}
 .sig b{font-weight:500;font-size:13px}
@@ -268,7 +269,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 99 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 100 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -442,8 +443,6 @@ function signals(){
   L.push(tr);
   {const n=N_(A),d=(A.dvs||[]).filter(v=>n-v.b<=10).sort((p_,q_)=>q_.b-p_.b)[0];if(d)L.push(['warn',d.bear?'약세 다이버전스':'강세 다이버전스',d.bear?`${n-d.b}봉 전 가격은 고점을 높였지만 RSI는 낮아졌습니다. 상승 힘이 빠지는 중이라 추격 롱은 위험합니다`:`${n-d.b}봉 전 가격은 저점을 낮췄지만 RSI는 높아졌습니다. 하락 힘이 빠지는 중이라 추격 숏은 위험합니다`])}
   L.push(A.vr>1.5?['ok','거래량 활발',`직전 봉 거래량이 20봉 평균의 ${A.vr.toFixed(1)}배`]:A.vr<0.7?['warn','거래량 한산',`평균의 ${A.vr.toFixed(1)}배. 돌파가 나와도 신뢰도가 낮습니다`]:['ok','거래량 보통',`평균의 ${A.vr.toFixed(1)}배`]);
-  const r=A.res[0],s=A.sup[0];
-  if(r&&s){const dr=(r.p/p-1)*100,ds=(1-s.p/p)*100;L.push(Math.min(dr,ds)<1?['warn','주요 가격대 근접',`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(s.p)} (−${ds.toFixed(1)}%)`]:['ok','지지·저항 여유',`저항 ${fmt(r.p)} (+${dr.toFixed(1)}%) / 지지 ${fmt(s.p)} (−${ds.toFixed(1)}%)`])}
   if(S.fund!=null){const f=S.fund*100;L.push(f>0.03?['bad','펀딩비 과열',`${f.toFixed(4)}%. 롱이 몰려 롱 청산 위험이 큽니다`]:f<-0.01?['warn','숏 쏠림',`${f.toFixed(4)}%. 급등(숏 스퀴즈) 가능성`]:['ok','펀딩비 정상',`${f.toFixed(4)}% (기준 0.01%)`])}
   if(A.oiCh!=null)L.push(A.oiCh>8?['bad','레버리지 급증',`미결제약정 ${pct(A.oiCh,1)}. 큰 청산이 연쇄로 나올 수 있습니다`]:A.oiCh>4?['warn','레버리지 증가',`미결제약정 ${pct(A.oiCh,1)}`]:['ok','레버리지 안정',`미결제약정 ${pct(A.oiCh,1)}`]);
   if(S.ls!=null){const [lp,sp]=lsP(S.ls),t=`롱 ${lp}% · 숏 ${sp}% (계정 수 기준${S.ex==='okx'&&S.lsSrc==='binance'?', 바이낸스 값':''})`;L.push(S.ls>2?['warn','개인 롱 쏠림',`${t}. 반대로 움직일 때가 많습니다`]:S.ls<0.7?['warn','개인 숏 쏠림',`${t}. 급등(숏 스퀴즈) 주의`]:['ok','포지션 균형',t])}
@@ -459,13 +458,12 @@ function signals(){
      {const a=lg?lqL:lqS,b=lg?lqS:lqL;if(a>=lqMin&&a>b*2){sc++;hit.push(`최근 1시간 ${lg?'롱':'숏'} 청산 ${usdS(a)} 몰림`)}}
      return {sc,hit}};
    const lq=sq('long'),sq2=sq('short');
-   const item=(r,name,what)=>{const lvl=r.sc>=3?['bad','높음']:r.sc>=2?['warn','주의']:['ok','낮음'];
-     return [lvl[0],`${name} 위험 ${lvl[1]}`,(r.hit.length?'해당: '+r.hit.join(', '):'해당 조건 없음')+(r.sc>=2?`. ${what}`:'')]};
-   L.push(item(lq,'롱 스퀴즈','급락하면 롱 청산이 연쇄로 터져 낙폭이 커질 수 있습니다. 롱은 배율을 낮추세요'));
-   L.push(item(sq2,'숏 스퀴즈','급등하면 숏 청산이 연쇄로 터져 상승폭이 커질 수 있습니다. 숏은 배율을 낮추세요'))}
+   // one thin long-vs-short bar instead of two text rows; it still counts toward the verdict by its worse side
+   const lv=r=>r.sc>=3?['bad','높음']:r.sc>=2?['warn','주의']:['ok','낮음'],a=lv(lq),b=lv(sq2),seg=(r,c)=>[0,1,2,3].map(k=>`<i${k<Math.ceil(r.sc)?` style="background:var(--${c})"`:''}></i>`).join(''),w=[a[0],b[0]].includes('bad')?'bad':[a[0],b[0]].includes('warn')?'warn':'ok';
+   L.push([w,'','',`<li class="sqb"><div class="top"><span>롱 스퀴즈 <b style="color:var(--${a[0]})">${a[1]}</b></span><span><b style="color:var(--${b[0]})">${b[1]}</b> 숏 스퀴즈</span></div><div class="bar"><div class="side l">${seg(lq,a[0])}</div><div class="mid"></div><div class="side">${seg(sq2,b[0])}</div></div></li>`])}
   {const LL=(LQ[S.sym]||[]).filter(z=>Date.now()-z.t<=36e5);if(S.live&&LL.length){const l=LL.reduce((a,z)=>a+(z.side==='long'?z.usd:0),0),sh=LL.reduce((a,z)=>a+(z.side==='short'?z.usd:0),0),big=S.sym==='BTCUSDT'?5e5:2e5;
    L.push(l>=big&&l>sh*3?['warn','롱 청산 몰림',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}. 투매가 이어지거나 곧 반등할 수 있는 자리입니다`]:sh>=big&&sh>l*3?['warn','숏 청산 몰림',`최근 1시간 숏 ${usdS(sh)} · 롱 ${usdS(l)}. 급등이 이어지거나 곧 되돌릴 수 있는 자리입니다`]:['ok','실제 청산 균형',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}`])}}
-  $('#sig').innerHTML=L.map(([c,t,d])=>`<li><span class="dot ${c}"></span><b>${t}</b><small>${d}</small></li>`).join('');
+  $('#sig').innerHTML=L.map(([c,t,d,h])=>h||`<li><span class="dot ${c}"></span><b>${t}</b><small>${d}</small></li>`).join('');
   const bad=L.filter(x=>x[0]==='bad').length,warn=L.filter(x=>x[0]==='warn').length;
   const v=bad>=2||(bad&&warn>=2)?['bad','진입 위험','위험 신호가 여럿입니다. 관망하거나 배율을 크게 낮추세요.']:bad||warn>=2?['warn','신중히 진입','주의 신호가 있습니다. 배율을 낮추고 손절을 먼저 정하세요.']:['ok','환경 양호','큰 경고는 없습니다. 그래도 손절 원칙은 지키세요.'];
   $('#verdict').innerHTML=`<strong style="color:${cssv(v[0])}">${v[1]}</strong><p>위험 ${bad}개, 주의 ${warn}개. ${v[2]}</p>`;
