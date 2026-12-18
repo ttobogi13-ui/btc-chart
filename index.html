@@ -268,7 +268,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 104 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 105 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -800,7 +800,7 @@ function quadLayout(){const g=$('#quad'),r=$('#fig').getBoundingClientRect(),wid
 function quadDraw(only){if(!Q.on)return;if(only==null)Q.dr=Date.now();for(let qi=0;qi<Q.n;qi++){if(only!=null&&qi!==only)continue;const tf=QTF[qi],cell=$('#q-'+qi);if(!cell)continue;const el=cell.querySelector('.qs'),sel=cell.querySelector('.qsel');if(!sel.options.length)sel.innerHTML=QALL.map(t=>`<option value="${t}">${TFN[t]}</option>`).join('');if(sel.value!==tf&&document.activeElement!==sel)sel.value=tf;
   const K=Q.k[tf],r=cell.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height),tx=sel.getBoundingClientRect().width+8;
   if(!K||W<60||H<60){el.innerHTML=`<svg viewBox="0 0 ${W||100} ${H||100}"><text x="8" y="40">${K?'':'불러오는 중…'}</text></svg>`;continue}
-  const N=K.length,big=W>=300,fs=big?11:10,mL=2,mR=big?54:46,pT=27,pB=big?16:14,pW=W-mL-mR,nS=(S.rsiOn?1:0)+(S.macd?1:0),hS=nS&&H-pT-pB-nS*(big?46:38)>=110?(big?46:38):0,pH=H-pT-pB-nS*hS,VIS=Q.vis[qi]?Math.max(15,Math.min(N,Math.round(Q.vis[qi]))):Math.max(30,Math.min(N,140,Math.round(pW/(big?5:4.2)))),po=Q.off[qi]=Math.max(0,Math.min(N-VIS,Q.off[qi]||0)),E=N-Math.round(po),i0=E-VIS,step=pW/(VIS+2.5),x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,step*0.62),price=K[N-1].c;
+  const N=K.length,big=W>=300,fs=big?11:10,mL=2,mR=big?54:46,pT=27,pB=big?16:14,pW=W-mL-mR,nS=(S.rsiOn?1:0)+(S.macd?1:0),hS=nS?(q=>H-pT-pB-nS*q>=60?q:0)(Math.round(Math.max(24,Math.min(big?46:38,(H-pT-pB)*.17)))):0,pH=H-pT-pB-nS*hS,VIS=Q.vis[qi]?Math.max(15,Math.min(N,Math.round(Q.vis[qi]))):Math.max(30,Math.min(N,140,Math.round(pW/(big?5:4.2)))),po=Q.off[qi]=Math.max(0,Math.min(N-VIS,Q.off[qi]||0)),E=N-Math.round(po),i0=E-VIS,step=pW/(VIS+2.5),x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,step*0.62),price=K[N-1].c;
   let lo=Infinity,hi=-Infinity;for(let i=i0;i<E;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h)}const LOG=TF[tf]>=864e5&&lo>0;
   const bU=[],bL=[],bM=[];if(S.bb)for(let i=i0;i<E;i++){const j0=Math.max(0,i-19),n=i-j0+1;let m=0,sd=0;for(let j=j0;j<=i;j++)m+=K[j].c;m/=n;for(let j=j0;j<=i;j++)sd+=(K[j].c-m)**2;sd=Math.sqrt(sd/n);bM.push(m);bU.push(m+2*sd);bL.push(m-2*sd);hi=Math.max(hi,m+2*sd);if(!LOG||m-2*sd>lo*0.5)lo=Math.min(lo,m-2*sd)}if(LOG){const f=Math.pow(hi/lo,0.06);lo/=f;hi*=f}else{const pd=(hi-lo)*0.06||1;lo-=pd;hi+=pd}
   const LR=LOG?Math.log(hi/lo):1,y=LOG?(p=>p>0?pT+Math.log(hi/p)/LR*pH:pT+pH+9999):(p=>pT+(hi-p)/(hi-lo)*pH),inY=v=>v>=pT+4&&v<=pT+pH-2,C=K.map(k=>k.c),id='qc'+qi;
@@ -837,7 +837,7 @@ function quadDraw(only){if(!Q.on)return;if(only==null)Q.dr=Date.now();for(let qi
   // nearest support/resistance that sits outside the visible price range
   const offN={1:0,[-1]:0};for(const q of srOff){const t=q.t||`${q.dir>0?'↑ 저항':'↓ 지지'} ${fmt(q.p,q.p>=1000?0:undefined)}`,w=[...t].reduce((a,ch)=>a+(/[\u3131-\uD79D]/.test(ch)?fs:fs*.6),0)+8,xx=mL+2,k=offN[q.dir]++,yy=q.dir>0?pT+3+(tls.length+k)*(fs+6):pT+pH-fs-6-k*(fs+6);
     o+=`<rect x="${xx.toFixed(0)}" y="${yy}" width="${w.toFixed(0)}" height="${fs+4}" rx="3" fill="var(--bg)" opacity=".8"/><text x="${(xx+4).toFixed(0)}" y="${yy+fs}" style="font-size:${fs}px;font-weight:${q.t?400:600};fill:${q.c}${q.t?';opacity:.7':''}">${t}</text>`}
-  // RSI and MACD strips under the price plot (follow the same toggles as the single chart; skipped when the pane is too short)
+  // RSI and MACD strips under the price plot (follow the same toggles as the single chart; shrunk on short panes, skipped only when the price plot would fall under 60px)
   if(hS){let sT=pT+pH;const R=mL+pW,box=(t)=>{o+=`<line x1="${mL}" x2="${W}" y1="${t.toFixed(1)}" y2="${t.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`},lab=(t,tx4,c)=>{o+=`<text x="${W-mR+4}" y="${(t+fs+2).toFixed(1)}" style="font-size:${fs-1}px;fill:${c}">${tx4}</text>`};
     if(S.rsiOn){const rs=rsiArr(C),ry=q=>sT+3+(85-Math.max(15,Math.min(85,q)))/70*(hS-6);box(sT);o+=`<rect x="${mL}" y="${ry(70).toFixed(1)}" width="${pW}" height="${(ry(30)-ry(70)).toFixed(1)}" fill="var(--rsi)" opacity=".07"/>`;[70,30].forEach(q=>o+=`<line x1="${mL}" x2="${R}" y1="${ry(q).toFixed(1)}" y2="${ry(q).toFixed(1)}" stroke="var(--mute)" stroke-width=".6" stroke-dasharray="2 3"/>`);
       let d='';for(let i=i0;i<E;i++)d+=(i===i0?'M':'L')+x(i).toFixed(1)+' '+ry(rs[i]).toFixed(1);o+=`<path d="${d}" fill="none" stroke="var(--rsi)" stroke-width="1.2"/>`;lab(sT,'RSI','var(--rsi)');lab(sT+fs,rs[E-1].toFixed(0),rs[E-1]>=70?'var(--dn)':rs[E-1]<=30?'var(--up)':'var(--ink)');sT+=hS}
