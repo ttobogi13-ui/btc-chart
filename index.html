@@ -215,7 +215,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
         <div class="row"><label>마진</label><div class="seg" id="modeSeg"><button data-v="iso" aria-pressed="true">격리</button><button data-v="cross" aria-pressed="false">교차</button></div></div>
         <div class="row" id="balRow" hidden><label for="bal">계정 총액</label><input type="number" id="bal" inputmode="decimal" placeholder="예: 228.8"><span class="unit">USDT (Trading 잔고, 평가손익 포함)</span></div>
         <div class="row"><label for="real">확정 손익</label><input type="number" id="real" inputmode="decimal" placeholder="선택 (예: 5.48)"><span class="unit">USDT (펀딩·부분청산, 없으면 비움)</span></div>
-        <div class="row"><label for="lev">배율</label><input type="range" id="lev" min="1" max="125" value="5"><span class="levval" id="levVal">5배</span></div>
+        <div class="row"><label for="lev">배율</label><input type="number" id="lev" inputmode="numeric" min="1" max="125" step="1" value="5"><span class="unit">배 (1~125)</span></div>
         <div class="res" id="res"></div>
         <p class="note" id="posNote"></p>
         <p class="note" style="color:var(--mute)" id="posSaved">입력값은 이 휴대폰에 자동 저장되어 앱을 다시 열어도 남아 있습니다. BTC와 ETH는 따로 저장됩니다.</p>
@@ -268,7 +268,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 94 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 95 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -756,7 +756,7 @@ function okxApply(){if(!S.sync)return;const inst=S.sym.replace('USDT','')+'-USDT
   S.sync.cur={sym:S.sym,liq:+q.liqPx||0,be:+q.bePx||0};
   S.side=side;$('#sideSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===side));
   S.mode=q.mgnMode==='cross'?'cross':'iso';$('#modeSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
-  S.lev=Math.max(1,Math.min(125,Math.round(+q.lever||S.lev)));$('#lev').value=S.lev;$('#levVal').textContent=S.lev+'배';
+  S.lev=Math.max(1,Math.min(125,Math.round(+q.lever||S.lev)));$('#lev').value=S.lev;
   $('#entry').value=+q.avgPx;S.entry=+q.avgPx;$('#size').value=Math.abs(+q.notionalUsd||0).toFixed(2);
   $('#margin').value=(+(q.mgnMode==='cross'?q.imr:q.margin)||0).toFixed(2);if(S.sync.eq!=null)$('#bal').value=S.sync.eq.toFixed(2);$('#real').value='';
   okxStat(`<b style="color:var(--up)">OKX 연동됨</b> · ${S.sync.at.toLocaleTimeString('ko-KR')} 갱신 · 청산가·손익분기가는 거래소 실제 값`,'');position()}
@@ -1083,7 +1083,9 @@ const togSync=()=>{TG.forEach(([id,k])=>$('#'+id).setAttribute('aria-pressed',!!
 {const g=$('#gear'),t=$('#tools');g.addEventListener('click',e=>{e.stopPropagation();t.hidden=!t.hidden;g.setAttribute('aria-expanded',!t.hidden)});
  document.addEventListener('click',e=>{if(!t.hidden&&!t.contains(e.target)&&e.target!==g){t.hidden=true;g.setAttribute('aria-expanded','false')}})}
 TG.forEach(([id,k])=>$('#'+id).addEventListener('click',()=>{S[k]=!S[k];togSync();save();draw();quadDraw();if(k==='wk')wkSync();if(k==='evOn')calRender();if(k==='dvOn')render()}));
-$('#lev').addEventListener('input',e=>{S.lev=+e.target.value;$('#levVal').textContent=S.lev+'배';position()});
+// typed leverage: use it as soon as it is a valid number, tidy the box when the field is left
+$('#lev').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(!(v>=1))return;S.lev=Math.min(125,v);position()});
+$('#lev').addEventListener('change',e=>{e.target.value=S.lev;position()});
 $('#entry').addEventListener('input',position);$('#margin').addEventListener('input',position);$('#size').addEventListener('input',position);$('#real').addEventListener('input',position);$('#bal').addEventListener('input',position);seg('#modeSeg','mode',position);
 $('#useNow').addEventListener('click',()=>{$('#entry').value=+S.A.price.toFixed(S.A.price>=1000?0:2);position()});
 let fixW=0;const fitCard=()=>{const w=window.innerWidth;if(w===fixW)return;fixW=w;$('#chartcard').style.height=Math.max(480,Math.min(1200,window.innerHeight-(w<=700?10:16)))+'px'};fitCard();addEventListener('resize',fitCard);addEventListener('orientationchange',()=>{fixW=0;setTimeout(fitCard,300)});
@@ -1093,14 +1095,14 @@ const applyPos=sym=>{const q=(SV.pos&&SV.pos[sym])||(!SV.pos&&SV.sym===sym&&SV.e
   S.mode=q.mode||'iso';$('#modeSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));$('#bal').value=q.bal||'';$('#real').value=q.real||'';$('#size').value=q.size||'';
   if(q.side)S.side=q.side;if(q.lev)S.lev=+q.lev;S.entry=+q.entry;
   $('#sideSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.side));
-  $('#lev').value=S.lev;$('#levVal').textContent=S.lev+'배';$('#entry').value=q.entry;$('#margin').value=q.margin||'';return true};
+  $('#lev').value=S.lev;$('#entry').value=q.entry;$('#margin').value=q.margin||'';return true};
 $('#posClear').addEventListener('click',()=>{if(SV.pos)delete SV.pos[S.sym];$('#margin').value='';$('#bal').value='';$('#real').value='';$('#size').value='';S.mode='iso';$('#modeSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='iso'));S.entry=null;S.lev=5;S.side='long';
-  $('#sideSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='long'));$('#lev').value=5;$('#levVal').textContent='5배';render()});
+  $('#sideSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='long'));$('#lev').value=5;render()});
 const restore=()=>{
   if(SV.ex)S.ex=SV.ex;$('#exSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.ex));
   if(SV.sym)S.sym=SV.sym;if(SV.tf&&TF[SV.tf])S.tf=SV.tf==='1y'?'1M':SV.tf;if(SV.side)S.side=SV.side;if(SV.lev)S.lev=+SV.lev;
   [['#symSeg',S.sym],['#tfSeg',S.tf],['#sideSeg',S.side]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
-  $('#lev').value=S.lev;$('#levVal').textContent=S.lev+'배';
+  $('#lev').value=S.lev;
   S.bb=SV.bb??true;S.ha=!!SV.ha;S.fib=SV.fib??true;S.st=SV.st??true;S.rsiOn=SV.rsiOn??true;S.macd=SV.macd??true;S.srsi=SV.m40?(SV.srsi??false):false;S.oiOn=SV.oiOn??true;S.lqOn=SV.lqOn??true;S.vpOn=SV.vpOn??true;S.dvOn=SV.m58?(SV.dvOn??false):false;S.evOn=SV.evOn??true;S.tl=SV.tl??true;S.wk=SV.wk??true;togSync();wkSync();
   if(SV.margin)$('#margin').value=SV.margin;
   return !applyPos(S.sym);
