@@ -4,7 +4,7 @@
 
 const H = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...H, 'content-type': 'application/json; charset=utf-8' } });
-const fmt = n => n >= 1000 ? Math.round(n).toLocaleString('en-US') : (+n).toFixed(2);
+const fmt = n => n >= 1000 ? (+n).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : (+n).toFixed(2);
 const coinOf = s => s.replace('USDT', '');
 
 async function gj(u) {
@@ -62,7 +62,8 @@ function srCalc(K, price) {
   for (let i = Math.max(w, N - 300); i < N - w; i++) { let h = 1, l = 1; for (let j = i - w; j <= i + w; j++) { if (K[j].h > K[i].h) h = 0; if (K[j].l < K[i].l) l = 0; } if (h) piv.push(K[i].h); if (l) piv.push(K[i].l); }
   piv.sort((a, b) => a - b); const cl = [];
   for (const q of piv) { const g = cl[cl.length - 1]; if (g && Math.abs(q - g.p) / g.p < 0.006) { g.sum += q; g.n++; g.p = g.sum / g.n; } else cl.push({ p: q, sum: q, n: 1 }); }
-  return { res: cl.filter(g => g.p > price * 1.002)[0], sup: cl.filter(g => g.p < price * 0.998).reverse()[0] };
+  const up = cl.filter(g => g.p > price * 1.002), dn = cl.filter(g => g.p < price * 0.998).reverse();
+  return { res: up[0], sup: dn[0], res2: up[1], sup2: dn[1] };
 }
 // 같은 알림은 ms 동안 한 번만
 const once = (st, k, ms) => { const n = Date.now(); if (st[k] && n - st[k] < ms) return false; st[k] = n; return true; };
@@ -132,48 +133,52 @@ async function run(env) {
   const syms = new Set([cfg.sym || 'BTCUSDT', ...(cfg.alerts || []).map(a => a.sym), ...Object.keys(cfg.pos || {}).filter(k => cfg.pos[k])]);
   const px = {};
   for (const sym of syms) { try { const m = await candles(sym, '1m', 20), k = m.k.slice(-3); px[sym] = { c: k[k.length - 1].c, a: k[0].c, h: Math.max(...k.map(x => x.h)), l: Math.min(...k.map(x => x.l)), src: m.src, m: m.k }; } catch (_) {} }
+  // 알림 끝에 붙는 내 포지션 한 줄: 방향(dir)이 내 포지션에 불리하면 손절가를 함께 알려 준다
+  const sd = q => q.side === 'short' ? '숏' : '롱';
+  const mine = (sym, dir) => { const q = (cfg.pos || {})[sym]; if (!q) return ''; const bad = dir && (q.side === 'short' ? dir > 0 : dir < 0);
+    return `\n내 ${sd(q)} 포지션${dir ? (bad ? '에 불리한 방향' : '에 유리한 방향') : ''}${q.sl ? ` · 손절가 ${fmt(q.sl)}` : ''}${q.liq ? ` · 청산가 ${fmt(q.liq)}` : ''}`; };
   // 1. 직접 정한 가격 알림
   st.fired = st.fired || [];
   for (const a of cfg.alerts || []) {
     if (st.fired.includes(a.id)) continue;
     const p = px[a.sym]; if (!p) continue;
-    if (a.dir > 0 ? p.h >= a.p : p.l <= a.p) { await push(cfg, `${coinOf(a.sym)} ${fmt(a.p)} 도달 ${a.dir > 0 ? '↑' : '↓'}`, `현재가 ${fmt(p.c)}`, 5, 'bell'); st.fired.push(a.id); }
+    if (a.dir > 0 ? p.h >= a.p : p.l <= a.p) { await push(cfg, `${coinOf(a.sym)} ${fmt(a.p)} 도달 ${a.dir > 0 ? '↑' : '↓'}`, `직접 정해 둔 가격 ${fmt(a.p)}에 ${a.dir > 0 ? '올라왔습니다' : '내려왔습니다'}\n현재가 ${fmt(p.c)}${mine(a.sym)}`, 5, 'bell'); st.fired.push(a.id); }
   }
   st.fired = st.fired.slice(-50);
   // 2. 손절가·청산가
   for (const [sym, q] of Object.entries(cfg.pos || {})) {
     if (!q) continue; const p = px[sym]; if (!p) continue; const cn = coinOf(sym);
     if (t.sl && q.sl) { const k = 'sl' + sym, hit = q.side === 'long' ? p.l <= q.sl : p.h >= q.sl;
-      if (hit && !st[k]) { st[k] = 1; await push(cfg, `${cn} 손절가 도달`, `손절 ${fmt(q.sl)} · 현재가 ${fmt(p.c)}`, 5, 'warning'); }
+      if (hit && !st[k]) { st[k] = 1; await push(cfg, `${cn} ${sd(q)} 손절가 도달 ${fmt(q.sl)}`, `정해 둔 손절가 ${fmt(q.sl)}에 닿았습니다\n현재가 ${fmt(p.c)}\n뜻: 계획한 손실 한도입니다. 정리할지 지금 확인하세요`, 5, 'warning'); }
       else if (!hit && st[k] && Math.abs(p.c / q.sl - 1) > 0.005) delete st[k]; }
     if (t.liq && q.liq) { const k = 'lq' + sym, d = Math.abs(p.c / q.liq - 1);
-      if (d < 0.02 && !st[k]) { st[k] = 1; await push(cfg, `${cn} 청산가 근접`, `청산가 ${fmt(q.liq)}까지 ${(d * 100).toFixed(2)}% · 현재가 ${fmt(p.c)}`, 5, 'rotating_light'); }
+      if (d < 0.02 && !st[k]) { st[k] = 1; await push(cfg, `${cn} ${sd(q)} 청산가 근접 (${(d * 100).toFixed(2)}% 남음)`, `청산가 ${fmt(q.liq)}까지 ${(d * 100).toFixed(2)}% 남았습니다\n현재가 ${fmt(p.c)}\n뜻: 더 가면 강제 청산됩니다. 증거금 추가나 포지션 축소를 점검하세요`, 5, 'rotating_light'); }
       else if (d > 0.03 && st[k]) delete st[k]; }
   }
   // 3. 지지·저항 돌파, 추세선 돌파·이탈 (앱에서 보던 시간봉 기준), 급등락
-  { const sym = cfg.sym || 'BTCUSDT', tf = cfg.tf || '15m', p = px[sym], cn = coinOf(sym), tn = TFN[tf] || tf;
+  { const sym = cfg.sym || 'BTCUSDT', tf = cfg.tf || '15m', p = px[sym], cn = coinOf(sym), tn = TFN[tf] || tf, tb = /봉$/.test(tn) ? tn : tn + '봉';
     if (p && (t.sr || t.tl) && TF[tf]) { try {
       const K = (await candles(sym, tf, 300)).k, a = p.a, b = p.c;
       if (t.sr && K.length > 30) {
         // 15분 전 가격 기준으로 선을 잡아서, 막 넘은 선이 목록에서 빠지지 않게 한다
-        const ref = p.m[Math.max(0, p.m.length - 16)].c, { res, sup } = srCalc(K, ref);
-        if (res && a < res.p && b >= res.p && once(st, 'r' + sym + Math.round(res.p), 18e5)) await push(cfg, `${cn} 저항 돌파 ↑`, `${fmt(res.p)} 위로 · 현재가 ${fmt(b)}`, 4, 'chart_with_upwards_trend');
-        if (sup && a > sup.p && b <= sup.p && once(st, 's' + sym + Math.round(sup.p), 18e5)) await push(cfg, `${cn} 지지 이탈 ↓`, `${fmt(sup.p)} 아래로 · 현재가 ${fmt(b)}`, 4, 'chart_with_downwards_trend');
+        const ref = p.m[Math.max(0, p.m.length - 16)].c, { res, sup, res2, sup2 } = srCalc(K, ref);
+        if (res && a < res.p && b >= res.p && once(st, 'r' + sym + Math.round(res.p), 18e5)) await push(cfg, `${cn} 저항 돌파 ↑ ${fmt(res.p)}`, `${tb} 기준 저항 ${fmt(res.p)} 위로 올라왔습니다\n현재가 ${fmt(b)}\n${res2 ? `다음 저항 ${fmt(res2.p)} · ` : ''}되돌림 지지 ${fmt(res.p)}\n뜻: 상승이 이어질 수 있습니다. 다시 ${fmt(res.p)} 아래로 내려오면 속임수${mine(sym, 1)}`, 4, 'chart_with_upwards_trend');
+        if (sup && a > sup.p && b <= sup.p && once(st, 's' + sym + Math.round(sup.p), 18e5)) await push(cfg, `${cn} 지지 이탈 ↓ ${fmt(sup.p)}`, `${tb} 기준 지지 ${fmt(sup.p)} 아래로 내려왔습니다\n현재가 ${fmt(b)}\n${sup2 ? `다음 지지 ${fmt(sup2.p)} · ` : ''}되돌림 저항 ${fmt(sup.p)}\n뜻: 하락이 이어질 수 있습니다. 다시 ${fmt(sup.p)} 위로 올라오면 속임수${mine(sym, -1)}`, 4, 'chart_with_downwards_trend');
       }
       if (t.tl) for (const q of tlCalc(K, tf)) {
-        if (q.sg > 0 && a < q.v && b >= q.v && once(st, 'td' + sym + tf, 18e5)) await push(cfg, `${cn} ${tn} 하락 추세선 돌파 ↑`, `추세선 ${fmt(q.v)} 위로 · 현재가 ${fmt(b)}`, 4, 'chart_with_upwards_trend');
-        if (q.sg < 0 && a > q.v && b <= q.v && once(st, 'tu' + sym + tf, 18e5)) await push(cfg, `${cn} ${tn} 상승 추세선 이탈 ↓`, `추세선 ${fmt(q.v)} 아래로 · 현재가 ${fmt(b)}`, 4, 'chart_with_downwards_trend');
+        if (q.sg > 0 && a < q.v && b >= q.v && once(st, 'td' + sym + tf, 18e5)) await push(cfg, `${cn} ${tn} 하락 추세선 돌파 ↑ ${fmt(q.v)}`, `${tb}의 고점들을 이은 하락 추세선 ${fmt(q.v)} 위로 올라왔습니다\n현재가 ${fmt(b)}\n뜻: 내리막 흐름이 약해졌다는 신호입니다. 봉이 선 위에서 마감하는지 확인하세요${mine(sym, 1)}`, 4, 'chart_with_upwards_trend');
+        if (q.sg < 0 && a > q.v && b <= q.v && once(st, 'tu' + sym + tf, 18e5)) await push(cfg, `${cn} ${tn} 상승 추세선 이탈 ↓ ${fmt(q.v)}`, `${tb}의 저점들을 이은 상승 추세선 ${fmt(q.v)} 아래로 내려왔습니다\n현재가 ${fmt(b)}\n뜻: 오르막 흐름이 약해졌다는 신호입니다. 봉이 선 아래에서 마감하는지 확인하세요${mine(sym, -1)}`, 4, 'chart_with_downwards_trend');
       }
     } catch (_) {} }
     if (p && t.spk && p.m.length >= 6) { const c0 = p.m[p.m.length - 6].c, d = (p.c / c0 - 1) * 100;
-      if (Math.abs(d) >= 1 && once(st, 'sp' + sym, 18e5)) await push(cfg, `${cn} 5분 ${d > 0 ? '급등 ↑' : '급락 ↓'} ${d > 0 ? '+' : ''}${d.toFixed(2)}%`, `${fmt(c0)} → ${fmt(p.c)}`, 5, 'zap'); }
+      if (Math.abs(d) >= 1 && once(st, 'sp' + sym, 18e5)) await push(cfg, `${cn} 5분 ${d > 0 ? '급등 ↑' : '급락 ↓'} ${d > 0 ? '+' : ''}${d.toFixed(2)}%`, `5분 동안 ${fmt(c0)} → ${fmt(p.c)} (${d > 0 ? '+' : ''}${d.toFixed(2)}%)\n뜻: 변동성이 갑자기 커졌습니다. 손절가와 청산가를 점검하세요${mine(sym, d > 0 ? 1 : -1)}`, 5, 'zap'); }
     for (const k of Object.keys(st)) if (/^(r|s|td|tu|sp)[A-Z]/.test(k) && Date.now() - st[k] > 864e5) delete st[k]; }
   // 4. 경제 일정, 5. 신호등
   let ev = [];
   if (t.ev || t.lt) { try { ev = await calendar(env); } catch (_) {} }
   if (t.ev) { const n = Date.now();
     for (const e of ev) { const df = e.t - n, k = 'e' + e.t;
-      if (df > 0 && df <= 30 * 6e4 && !st[k]) { st[k] = 1; await push(cfg, `30분 후 ${e.n}`, '변동성 주의 · 배율을 낮추세요', 4, 'calendar'); } }
+      if (df > 0 && df <= 30 * 6e4 && !st[k]) { st[k] = 1; await push(cfg, `30분 후 ${e.n} 발표`, `${new Date(e.t + 9 * 36e5).toISOString().slice(11, 16)} (한국 시간) 발표 예정\n뜻: 발표 전후로 가격이 크게 흔들릴 수 있습니다. 배율을 낮추거나 진입을 미루세요`, 4, 'calendar'); } }
     for (const k of Object.keys(st)) if (k[0] === 'e' && +k.slice(1) < n - 864e5) delete st[k]; }
   if (t.lt) { const sym = cfg.sym || 'BTCUSDT';
     try { const k = 'lt' + sym, r = await light(sym, ev, st[k]); if (r) { const now = Date.now(), N = st['ln' + sym] || null;
