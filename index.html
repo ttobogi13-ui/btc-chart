@@ -268,7 +268,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 106 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 107 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -800,7 +800,7 @@ function quadLayout(){const g=$('#quad'),r=$('#fig').getBoundingClientRect(),wid
 function quadDraw(only){if(!Q.on)return;if(only==null)Q.dr=Date.now();for(let qi=0;qi<Q.n;qi++){if(only!=null&&qi!==only)continue;const tf=QTF[qi],cell=$('#q-'+qi);if(!cell)continue;const el=cell.querySelector('.qs'),sel=cell.querySelector('.qsel');if(!sel.options.length)sel.innerHTML=QALL.map(t=>`<option value="${t}">${TFN[t]}</option>`).join('');if(sel.value!==tf&&document.activeElement!==sel)sel.value=tf;
   const K=Q.k[tf],r=cell.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height),tx=sel.getBoundingClientRect().width+8;
   if(!K||W<60||H<60){el.innerHTML=`<svg viewBox="0 0 ${W||100} ${H||100}"><text x="8" y="40">${K?'':'불러오는 중…'}</text></svg>`;continue}
-  const N=K.length,big=W>=300,fs=big?11:10,mL=2,mR=big?54:46,pT=27,pB=big?16:14,pW=W-mL-mR,nS=(S.rsiOn?1:0)+(S.macd?1:0),hS=nS?(q=>H-pT-pB-nS*q>=60?q:0)(Math.round(Math.max(24,Math.min(big?46:38,(H-pT-pB)*.17)))):0,pH=H-pT-pB-nS*hS,VIS=Q.vis[qi]?Math.max(15,Math.min(N,Math.round(Q.vis[qi]))):Math.max(30,Math.min(N,140,Math.round(pW/(big?5:4.2)))),po=Q.off[qi]=Math.max(0,Math.min(N-VIS,Q.off[qi]||0)),E=N-Math.round(po),i0=E-VIS,step=pW/(VIS+2.5),x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,step*0.62),price=K[N-1].c;
+  const N=K.length,big=W>=300,fs=big?11:10,mL=2,mR=big?54:46,pT=27,pB=big?16:14,pW=W-mL-mR,nS=(S.rsiOn?1:0)+(S.macd?1:0),hS=nS?(q=>H-pT-pB-nS*q>=60?q:0)(Math.round(Math.max(24,Math.min(big?46:38,(H-pT-pB)*.17)))):0,pH=H-pT-pB-nS*hS,VIS=Q.vis[qi]?Math.max(15,Math.min(N,Math.round(Q.vis[qi]))):Math.max(30,Math.min(N,140,Math.round(pW/(big?5:4.2)))),po=Q.off[qi]=Math.max(-Math.floor(VIS*.6),Math.min(N-VIS,Q.off[qi]||0)),i0=N-Math.round(po)-VIS,E=Math.min(N,i0+VIS),step=pW/(VIS+2.5),x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,step*0.62),price=K[N-1].c;
   let lo=Infinity,hi=-Infinity;for(let i=i0;i<E;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h)}const LOG=TF[tf]>=864e5&&lo>0;
   const bU=[],bL=[],bM=[];if(S.bb)for(let i=i0;i<E;i++){const j0=Math.max(0,i-19),n=i-j0+1;let m=0,sd=0;for(let j=j0;j<=i;j++)m+=K[j].c;m/=n;for(let j=j0;j<=i;j++)sd+=(K[j].c-m)**2;sd=Math.sqrt(sd/n);bM.push(m);bU.push(m+2*sd);bL.push(m-2*sd);hi=Math.max(hi,m+2*sd);if(!LOG||m-2*sd>lo*0.5)lo=Math.min(lo,m-2*sd)}if(LOG){const f=Math.pow(hi/lo,0.06);lo/=f;hi*=f}else{const pd=(hi-lo)*0.06||1;lo-=pd;hi+=pd}
   const LR=LOG?Math.log(hi/lo):1,y=LOG?(p=>p>0?pT+Math.log(hi/p)/LR*pH:pT+pH+9999):(p=>pT+(hi-p)/(hi-lo)*pH),inY=v=>v>=pT+4&&v<=pT+pH-2,C=K.map(k=>k.c),id='qc'+qi;
@@ -848,9 +848,9 @@ function quadDraw(only){if(!Q.on)return;if(only==null)Q.dr=Date.now();for(let qi
   o+=`<rect x="${W-mR+1}" y="${py-fs/2-2.5}" width="${mR-2}" height="${2*fs+6}" rx="3" fill="var(--hi)"/><text x="${W-mR+4}" y="${(py+fs/2-1.5).toFixed(1)}" style="font-size:${fs}px;fill:var(--hiInk);font-weight:700">${fmt(price,price>=1000?(big?1:0):undefined)}</text><text class="qcd" data-e="${cEnd}" x="${W-mR+4}" y="${(py+fs*1.5-1).toFixed(1)}" style="font-size:${fs-1}px;fill:var(--hiInk)">${cdText(cEnd)}</text>`;
   const tr=mtfTrend(K),rv=rsiArr(C)[N-1],tc=tr>0?'var(--up)':tr<0?'var(--dn)':'var(--mute)',rc=rv>=70?'var(--dn)':rv<=30?'var(--up)':'var(--mute)';
   o+=`<text x="${tx.toFixed(0)}" y="17" style="font-size:${fs+1}px;font-weight:700;fill:${tc}">${tr>0?'▲ 상승':tr<0?'▼ 하락':tr===0?'― 횡보':''} ${Q.sel&&Q.sel.i===qi&&W<240?'':`<tspan style="fill:${rc};font-size:${fs}px;font-weight:500">RSI ${rv.toFixed(0)}</tspan>`}</text>`;
-  Q.geo[qi]={tf,pT,pH,hi,lo,LOG,LR,mL,step,i0,N:E,K,VIS,NN:N};cell.querySelector('.qr').hidden=!(po>0);const isSel=Q.sel&&Q.sel.i===qi&&Q.sel.tf===tf;cell.classList.toggle('sel',!!isSel);cell.querySelector('.qx').hidden=!isSel;
+  Q.geo[qi]={tf,pT,pH,hi,lo,LOG,LR,mL,step,i0,N:E,K,VIS,NN:N};cell.querySelector('.qr').hidden=!(Math.round(po)!==0);const isSel=Q.sel&&Q.sel.i===qi&&Q.sel.tf===tf;cell.classList.toggle('sel',!!isSel);cell.querySelector('.qx').hidden=!isSel;
   const dt=t=>{const d=new Date(t);return TF[tf]>=6048e5?`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`:TF[tf]>=72e5?`${d.getMonth()+1}/${d.getDate()}`:`${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}시`};
-  [i0+Math.round(VIS*.18),i0+Math.round(VIS*.68)].forEach(i=>o+=`<text x="${x(i).toFixed(1)}" y="${H-3}" text-anchor="middle" style="font-size:${fs-1}px">${dt(K[i].t)}</text>`);
+  [i0+Math.round(VIS*.18),i0+Math.round(VIS*.68)].forEach(i=>{if(K[i])o+=`<text x="${x(i).toFixed(1)}" y="${H-3}" text-anchor="middle" style="font-size:${fs-1}px">${dt(K[i].t)}</text>`});
   if(isSel){const sp=Q.sel.p,sy=y(sp),p2=n=>String(n).padStart(2,'0');let si=E-1;while(si>i0&&K[si].t>Q.sel.t)si--;const sx=x(si),d=new Date(K[si].t),
       tl2=TF[tf]>=864e5?`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`:`${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`,tw=tl2.length*fs*.6+8,tx3=Math.max(mL,Math.min(mL+pW-tw,sx-tw/2));
     o+=`<line x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${pT}" y2="${pT+pH}" stroke="var(--ink)" stroke-width=".8" stroke-dasharray="3 3" opacity=".7"/><rect x="${tx3.toFixed(0)}" y="${H-pB}" width="${tw.toFixed(0)}" height="${pB}" fill="var(--ink)"/><text x="${(tx3+4).toFixed(0)}" y="${H-3}" style="font-size:${fs-1}px;fill:var(--bg);font-weight:700">${tl2}</text>`;
@@ -1027,11 +1027,11 @@ $('#quadBtn').addEventListener('click',()=>quadSet(!Q.on));
 $('#qnSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q.n=+b.dataset.v;Q.sel=null;try{localStorage.setItem('lv-quadn',Q.n)}catch(_){}quadLayout();quadDraw();quadLoad()});
 const quadOpen=tf=>{quadSet(false);const b=$(`#tfSeg button[data-v="${tf}"]`);if(b){if(tf!==S.tf)b.click();b.scrollIntoView({block:'nearest',inline:'center'})}};
 const quadAt=(i,c,e)=>{const g=Q.geo[i],r=c.getBoundingClientRect(),yy=Math.max(g.pT,Math.min(g.pT+g.pH,e.clientY-r.top)),f=(yy-g.pT)/g.pH,p=g.LOG?g.hi*Math.exp(-f*g.LR):g.hi-f*(g.hi-g.lo),ci=Math.max(g.i0,Math.min(g.N-1,g.i0+Math.floor((e.clientX-r.left-g.mL)/g.step)));return{i,tf:g.tf,p,t:g.K[ci].t}};
-// drag: on the selected pane it moves the price marker; on any other pane it scrolls that pane's candles
+// drag: sideways scrolls that pane's candles (past the newest candle too, leaving empty space on the right); on the selected pane an up/down drag moves the price marker instead
 $('#quad').addEventListener('pointerdown',e=>{if(e.target.closest('.qsel,.qx,.qr'))return;const c=e.target.closest('.qc');if(!c)return;const i=+c.dataset.i;if(!Q.geo[i])return;Q.drag={i,c,x:e.clientX,y:e.clientY,off:Q.off[i]||0,sel:!!(Q.sel&&Q.sel.i===i),moved:false,id:e.pointerId}});
 $('#quad').addEventListener('pointermove',e=>{const d=Q.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
-  if(!d.moved){if(d.sel?Math.hypot(dx,dy)<6:!(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))return;d.moved=true;try{d.c.setPointerCapture(d.id)}catch(_){}}
-  if(d.sel)Q.sel=quadAt(d.i,d.c,e);else Q.off[d.i]=d.off+dx/Q.geo[d.i].step;
+  if(!d.moved){if(d.sel?Math.hypot(dx,dy)<6:!(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))return;d.moved=true;d.pan=!d.sel||Math.abs(dx)>Math.abs(dy);try{d.c.setPointerCapture(d.id)}catch(_){}}
+  if(!d.pan)Q.sel=quadAt(d.i,d.c,e);else Q.off[d.i]=d.off+dx/Q.geo[d.i].step;
   if(!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;quadDraw(d.i)})});
 // mouse wheel zooms the pane under the pointer (a double click restores the default zoom and position, handled in the click handler)
 $('#quad').addEventListener('wheel',e=>{const c=e.target.closest('.qc');if(!c)return;const i=+c.dataset.i,g=Q.geo[i];if(!g)return;e.preventDefault();Q.vis[i]=Math.max(15,Math.min(g.NN,g.VIS*(e.deltaY>0?1.15:1/1.15)));quadDraw(i)},{passive:false});
