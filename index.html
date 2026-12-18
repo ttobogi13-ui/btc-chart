@@ -273,7 +273,6 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
       </div>
       <div class="calc bt" id="btBox"><h2 class="fh" data-fold="bt">실시간 대량 체결 · BTC<span class="car"></span></h2>
         <div class="fb">
-          <div class="row"><label>기준</label><div class="seg" id="btMin"><button data-v="100000">$100K</button><button data-v="250000">$250K</button><button data-v="500000">$500K</button><button data-v="1000000">$1M</button></div></div>
           <div class="row"><label>기간</label><div class="seg" id="btWin"><button data-v="15">15분</button><button data-v="60">1시간</button><button data-v="240">4시간</button></div></div>
           <p class="note" id="btSt" style="color:var(--mute)"></p>
           <div id="btOut"></div>
@@ -308,7 +307,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 89 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 90 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -1041,6 +1040,8 @@ function draw(){if(Q.on){S.tlv={};if(S.tl&&S.k&&S.k.length)for(const t of tlCalc
   // my liq / stop
   const hl=(p,c,t)=>{if(!p)return;const yy=y(p);if(yy<pT||yy>pT+pH)return;o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="1.6"/>`;lls.push({y:yy,c,t:`${t} ${fmt(p)}`})};
   hl(S.entry&&Math.abs(S.entry/A.price-1)>0.0005?S.entry:null,'var(--mute)','내 진입가');hl(S.myLiq,'var(--ink)','내 청산가');
+  // large-trade averages (BTC only): dotted lines so they do not read as support/resistance
+  if(S.sym==='BTCUSDT'&&!SV.fold.bt){const av=btAvg();[[av.buy,'var(--up)','대량 매수 평균'],[av.sell,'var(--dn)','대량 매도 평균']].forEach(([p,c,t])=>{if(!p)return;const yy=y(p);if(yy<pT||yy>pT+pH)return;o+=`<line x1="${mL}" x2="${mL+plotW}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="1.3" stroke-dasharray="1.5 4" stroke-linecap="round"/>`;lls.push({y:yy,c,t:`${t} ${fmt(p)}`})})}
   fibOff.forEach(f=>lls.push(f));
   if(poc){const yy=y(poc);if(yy>=pT&&yy<=pT+pH)lls.push({y:yy,c:'#ffd54f',t:`거래 최다 ${fmt(poc)}`})}
   if(off.up.length)lls.push({y:pT,c:'var(--res)',t:`↑ 위 저항 ${off.up.map(v=>fmt(v)).join(', ')}`});
@@ -1186,7 +1187,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SV.srv.on
 // ===== large BTC trades (futures, live): which prices the big market orders pile up at =====
 // Taker trades from Binance futures and OKX swap. One market order that sweeps several prices arrives as several
 // prints, so same-side prints within 200ms are merged back into one order before the size filter.
-const BGT={L:[],s:[],pend:{},ok:{},on:false,t:0,retry:0,min:+localStorage.getItem('lv-btmin')||1e5,win:+localStorage.getItem('lv-btwin')||60,dirty:false,FLOOR:1e5,KEEP:4*36e5};
+const BGT={L:[],s:[],pend:{},ok:{},on:false,t:0,retry:0,min:1e5,win:+localStorage.getItem('lv-btwin')||60,dirty:false,FLOOR:1e5,KEEP:4*36e5};
 try{BGT.L=(JSON.parse(localStorage.getItem('lv-bt')||'[]')||[]).filter(x=>Date.now()-x.t<BGT.KEEP)}catch(_){}
 const btSave=()=>{try{localStorage.setItem('lv-bt',JSON.stringify(BGT.L.slice(-1500)))}catch(_){}};
 function btPush(src,o){if(o.usd<BGT.FLOOR)return;BGT.L.push({t:o.t,x:src,s:o.side,p:+(o.usd/o.q).toFixed(1),u:Math.round(o.usd)});BGT.dirty=true}
@@ -1202,13 +1203,17 @@ function btOpen(){if(BGT.on||!('WebSocket' in window))return;BGT.on=true;
   mk('B','wss://fstream.binance.com/ws/btcusdt@aggTrade',m=>{if(m.e==='aggTrade')btAdd('B',m.m?'sell':'buy',+m.p,+m.q,+m.T)});
   // OKX BTC-USDT-SWAP: size is in contracts of 0.01 BTC
   mk('O','wss://ws.okx.com:8443/ws/v5/public',m=>{if(!m.data||!m.arg||m.arg.channel!=='trades')return;for(const r of m.data)btAdd('O',r.side,+r.px,+r.sz*0.01,+r.ts)},w=>w.send(JSON.stringify({op:'subscribe',args:[{channel:'trades',instId:'BTC-USDT-SWAP'}]})))}
+// size-weighted average price of the large buys and sells in the chosen window (null when there are none)
+function btAvg(){try{const n=Date.now(),r={};for(const sd of ['buy','sell']){let u=0,q=0;for(const x of BGT.L)if(x.s===sd&&x.u>=BGT.min&&n-x.t<=BGT.win*6e4){u+=x.u;q+=x.u/x.p}r[sd]=q?u/q:null}return r}catch(_){return{}}}
 // connected only while the box is open and the app is on screen
 function btSync(){const want=!SV.fold.bt&&!document.hidden;if(want)btOpen();else if(BGT.on){btClose();btSave()}btRender()}
 function btRender(){const out=$('#btOut');if(!out||SV.fold.bt)return;BGT.dirty=false;
-  $('#btMin').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===BGT.min));$('#btWin').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===BGT.win));
+  // move the chart lines as soon as an average changes
+  if(S.sym==='BTCUSDT'&&S.k&&S.k.length){const av=btAvg(),ak=Math.round(av.buy||0)+'|'+Math.round(av.sell||0);if(ak!==BGT.ak){BGT.ak=ak;draw()}}
+  $('#btWin').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===BGT.win));
   const n=Date.now();BGT.L=BGT.L.filter(x=>n-x.t<BGT.KEEP);
   const on=[BGT.ok.B&&'바이낸스 선물',BGT.ok.O&&'OKX 선물'].filter(Boolean);
-  $('#btSt').innerHTML=(on.length?`<i class="wsdot" style="background:var(--up)"></i>${on.join(' · ')} 연결됨`:'<i class="wsdot" style="background:var(--warn)"></i>거래소에 연결하는 중…')+' · 이 칸을 펼쳐 둔 동안만 쌓입니다 (최대 4시간 보관)';
+  $('#btSt').innerHTML=(on.length?`<i class="wsdot" style="background:var(--up)"></i>${on.join(' · ')} 연결됨`:'<i class="wsdot" style="background:var(--warn)"></i>거래소에 연결하는 중…')+' · $100K 이상 체결 · 이 칸을 펼쳐 둔 동안만 쌓입니다 (최대 4시간 보관) · 평균가는 BTC 차트에 점선으로도 표시됩니다';
   const L=BGT.L.filter(x=>x.u>=BGT.min&&n-x.t<=BGT.win*6e4);
   if(!L.length){out.innerHTML=`<p class="note" style="color:var(--mute)">최근 ${BGT.win>=60?BGT.win/60+'시간':BGT.win+'분'} 동안 ${usdS(BGT.min)} 이상 체결이 아직 없습니다.</p>`;return}
   const ag=sd=>{const a=L.filter(x=>x.s===sd),u=a.reduce((t,x)=>t+x.u,0),q=a.reduce((t,x)=>t+x.u/x.p,0);return{n:a.length,u,avg:q?u/q:0}},B=ag('buy'),Sl=ag('sell'),net=B.u-Sl.u,f0=v=>fmt(v,v>=1000?0:2);
@@ -1223,8 +1228,7 @@ function btRender(){const out=$('#btOut');if(!out||SV.fold.bt)return;BGT.dirty=f
     <table><tr><th>가격대</th><th>매수</th><th>매도</th><th style="width:34%">비중</th></tr>${top.map(b=>`<tr class="${b.k===nowK?'now':''}"><td>${f0(b.k)}~${f0(b.k+st)}${b.k===nowK?' ◀ 현재':''}</td><td style="color:var(--up)">${b.b?usdS(b.b):'–'}</td><td style="color:var(--dn)">${b.s?usdS(b.s):'–'}</td><td><div class="bar"><i style="width:${(b.b/mx*100).toFixed(1)}%;background:var(--up)"></i><i style="width:${(b.s/mx*100).toFixed(1)}%;background:var(--dn)"></i></div></td></tr>`).join('')}</table>
     <h3>최근 체결</h3>
     <div class="lst"><table>${L.slice(-40).reverse().map(x=>`<tr><td>${new Date(x.t).toTimeString().slice(0,8)} <span style="color:var(--mute)">${x.x==='B'?'바이낸스':'OKX'}</span></td><td style="color:var(--${x.s==='buy'?'up':'dn'})">${x.s==='buy'?'매수':'매도'}</td><td>${fmt(x.p,1)}</td><td style="font-weight:${x.u>=1e6?700:400}">${usdS(x.u)}</td></tr>`).join('')}</table></div>`}
-$('#btMin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;BGT.min=+b.dataset.v;try{localStorage.setItem('lv-btmin',BGT.min)}catch(_){}btRender()});
-$('#btWin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;BGT.win=+b.dataset.v;try{localStorage.setItem('lv-btwin',BGT.win)}catch(_){}btRender()});
+$('#btWin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;BGT.win=+b.dataset.v;try{localStorage.setItem('lv-btwin',BGT.win)}catch(_){}btRender();draw()});
 setInterval(()=>{btFlush();if(BGT.on&&BGT.dirty)btRender()},1000);setInterval(()=>{if(BGT.on)btSave()},30000);
 setInterval(()=>BGT.s.forEach(w=>{if(w.readyState===1&&/okx/.test(w.url))w.send('ping')}),20000);
 document.addEventListener('visibilitychange',btSync);addEventListener('pagehide',btSave);btSync();
