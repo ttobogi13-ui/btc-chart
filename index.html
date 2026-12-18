@@ -115,7 +115,7 @@ h2{font-size:14px;margin:0 0 6px;letter-spacing:-.01em}
 .verdict strong{font-size:16px;display:block;line-height:1.2}
 .verdict p{margin:2px 0 0;font-size:11px;line-height:1.45;color:var(--mute)}
 .sig{list-style:none;margin:0;padding:0}
-.sig li.sqb{display:block;padding:7px 0 8px}.sqb .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}.sqb .bar{display:flex;align-items:center;gap:5px}.sqb .side{flex:1;display:flex;gap:3px}.sqb .side.l{flex-direction:row-reverse}.sqb .side i{flex:1;height:6px;border-radius:3px;background:#232a33}.sqb .mid{width:2px;height:12px;background:var(--mute);border-radius:1px}
+.sig li.sqb{display:block;padding:7px 0 8px}.sqb .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}.sqb .bar{display:flex;align-items:center;gap:5px}.sqb .side{flex:1;display:flex;gap:3px}.sqb .side.l{flex-direction:row-reverse}.sqb .side i{flex:1;height:6px;border-radius:3px;background:#232a33}.sqb .why{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--mute);margin-top:5px;line-height:1.35}.sqb .why span:last-child{text-align:right}.sqb .mid{width:2px;height:12px;background:var(--mute);border-radius:1px}
 .sig li{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:5px 0;line-height:1.4;border-top:1px solid var(--line)}
 .sig .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;grid-row:span 2}
 .sig b{font-weight:500;font-size:13px}
@@ -269,7 +269,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 100 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 101 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -459,8 +459,8 @@ function signals(){
      return {sc,hit}};
    const lq=sq('long'),sq2=sq('short');
    // one thin long-vs-short bar instead of two text rows; it still counts toward the verdict by its worse side
-   const lv=r=>r.sc>=3?['bad','높음']:r.sc>=2?['warn','주의']:['ok','낮음'],a=lv(lq),b=lv(sq2),seg=(r,c)=>[0,1,2,3].map(k=>`<i${k<Math.ceil(r.sc)?` style="background:var(--${c})"`:''}></i>`).join(''),w=[a[0],b[0]].includes('bad')?'bad':[a[0],b[0]].includes('warn')?'warn':'ok';
-   L.push([w,'','',`<li class="sqb"><div class="top"><span>롱 스퀴즈 <b style="color:var(--${a[0]})">${a[1]}</b></span><span><b style="color:var(--${b[0]})">${b[1]}</b> 숏 스퀴즈</span></div><div class="bar"><div class="side l">${seg(lq,a[0])}</div><div class="mid"></div><div class="side">${seg(sq2,b[0])}</div></div></li>`])}
+   const lv=r=>r.sc>=3?['bad','높음']:r.sc>=2?['warn','주의']:['ok','낮음'],a=lv(lq),b=lv(sq2),why=r=>r.hit.length?r.hit.map(t=>t.replace(/\(.*\)/,'').replace(/^최근 1시간 (.) 청산 .*$/,'$1 청산 몰림')).join(' · '):'해당 없음',seg=(r,c)=>[0,1,2,3].map(k=>`<i${k<Math.ceil(r.sc)?` style="background:var(--${c})"`:''}></i>`).join(''),w=[a[0],b[0]].includes('bad')?'bad':[a[0],b[0]].includes('warn')?'warn':'ok';
+   L.push([w,'','',`<li class="sqb"><div class="top"><span>롱 스퀴즈 <b style="color:var(--${a[0]})">${a[1]}</b></span><span><b style="color:var(--${b[0]})">${b[1]}</b> 숏 스퀴즈</span></div><div class="bar"><div class="side l">${seg(lq,a[0])}</div><div class="mid"></div><div class="side">${seg(sq2,b[0])}</div></div><div class="why"><span>${why(lq)}</span><span>${why(sq2)}</span></div></li>`])}
   {const LL=(LQ[S.sym]||[]).filter(z=>Date.now()-z.t<=36e5);if(S.live&&LL.length){const l=LL.reduce((a,z)=>a+(z.side==='long'?z.usd:0),0),sh=LL.reduce((a,z)=>a+(z.side==='short'?z.usd:0),0),big=S.sym==='BTCUSDT'?5e5:2e5;
    L.push(l>=big&&l>sh*3?['warn','롱 청산 몰림',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}. 투매가 이어지거나 곧 반등할 수 있는 자리입니다`]:sh>=big&&sh>l*3?['warn','숏 청산 몰림',`최근 1시간 숏 ${usdS(sh)} · 롱 ${usdS(l)}. 급등이 이어지거나 곧 되돌릴 수 있는 자리입니다`]:['ok','실제 청산 균형',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}`])}}
   $('#sig').innerHTML=L.map(([c,t,d,h])=>h||`<li><span class="dot ${c}"></span><b>${t}</b><small>${d}</small></li>`).join('');
