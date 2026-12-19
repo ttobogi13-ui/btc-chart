@@ -268,7 +268,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 107 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 108 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -1028,14 +1028,20 @@ $('#qnSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 const quadOpen=tf=>{quadSet(false);const b=$(`#tfSeg button[data-v="${tf}"]`);if(b){if(tf!==S.tf)b.click();b.scrollIntoView({block:'nearest',inline:'center'})}};
 const quadAt=(i,c,e)=>{const g=Q.geo[i],r=c.getBoundingClientRect(),yy=Math.max(g.pT,Math.min(g.pT+g.pH,e.clientY-r.top)),f=(yy-g.pT)/g.pH,p=g.LOG?g.hi*Math.exp(-f*g.LR):g.hi-f*(g.hi-g.lo),ci=Math.max(g.i0,Math.min(g.N-1,g.i0+Math.floor((e.clientX-r.left-g.mL)/g.step)));return{i,tf:g.tf,p,t:g.K[ci].t}};
 // drag: sideways scrolls that pane's candles (past the newest candle too, leaving empty space on the right); on the selected pane an up/down drag moves the price marker instead
-$('#quad').addEventListener('pointerdown',e=>{if(e.target.closest('.qsel,.qx,.qr'))return;const c=e.target.closest('.qc');if(!c)return;const i=+c.dataset.i;if(!Q.geo[i])return;Q.drag={i,c,x:e.clientX,y:e.clientY,off:Q.off[i]||0,sel:!!(Q.sel&&Q.sel.i===i),moved:false,id:e.pointerId}});
-$('#quad').addEventListener('pointermove',e=>{const d=Q.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+// two fingers on one pane: pinch zooms that pane (same as the mouse wheel)
+const QP=new Map();let qpin=null;const qpD=()=>{const [a,b]=[...QP.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+$('#quad').addEventListener('pointerdown',e=>{if(e.target.closest('.qsel,.qx,.qr'))return;const c=e.target.closest('.qc');if(!c)return;const i=+c.dataset.i;if(!Q.geo[i])return;
+  if(e.pointerType==='touch'){QP.set(e.pointerId,{x:e.clientX,y:e.clientY,i});if(QP.size===2){const [a,b]=[...QP.values()];if(a.i===b.i){qpin={i:a.i,d:qpD(),vis:Q.geo[a.i].VIS};Q.drag=null;return}}}
+  Q.drag={i,c,x:e.clientX,y:e.clientY,off:Q.off[i]||0,sel:!!(Q.sel&&Q.sel.i===i),moved:false,id:e.pointerId}});
+$('#quad').addEventListener('pointermove',e=>{if(QP.has(e.pointerId)){const q=QP.get(e.pointerId);q.x=e.clientX;q.y=e.clientY}
+  if(qpin){if(QP.size===2){const g=Q.geo[qpin.i];Q.vis[qpin.i]=Math.max(15,Math.min(g.NN,qpin.vis*qpin.d/qpD()));const pi=qpin.i;if(!qpin.raf)qpin.raf=requestAnimationFrame(()=>{if(qpin)qpin.raf=0;quadDraw(pi)})}return}
+  const d=Q.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(!d.moved){if(d.sel?Math.hypot(dx,dy)<6:!(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))return;d.moved=true;d.pan=!d.sel||Math.abs(dx)>Math.abs(dy);try{d.c.setPointerCapture(d.id)}catch(_){}}
   if(!d.pan)Q.sel=quadAt(d.i,d.c,e);else Q.off[d.i]=d.off+dx/Q.geo[d.i].step;
   if(!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;quadDraw(d.i)})});
 // mouse wheel zooms the pane under the pointer (a double click restores the default zoom and position, handled in the click handler)
 $('#quad').addEventListener('wheel',e=>{const c=e.target.closest('.qc');if(!c)return;const i=+c.dataset.i,g=Q.geo[i];if(!g)return;e.preventDefault();Q.vis[i]=Math.max(15,Math.min(g.NN,g.VIS*(e.deltaY>0?1.15:1/1.15)));quadDraw(i)},{passive:false});
-const quadUp=e=>{const d=Q.drag;if(!d)return;Q.drag=null;if(d.moved){Q.nc=Date.now();quadDraw(d.i)}};$('#quad').addEventListener('pointerup',quadUp);$('#quad').addEventListener('pointercancel',quadUp);
+const quadUp=e=>{QP.delete(e.pointerId);if(qpin){if(QP.size<2){const i=qpin.i;qpin=null;Q.nc=Date.now();Q.drag=null;quadDraw(i)}return}const d=Q.drag;if(!d)return;Q.drag=null;if(d.moved){Q.nc=Date.now();quadDraw(d.i)}};$('#quad').addEventListener('pointerup',quadUp);$('#quad').addEventListener('pointercancel',quadUp);addEventListener('pointerup',e=>{if(QP.has(e.pointerId))quadUp(e)});addEventListener('pointercancel',e=>{if(QP.has(e.pointerId))quadUp(e)});
 $('#quad').addEventListener('click',e=>{if(e.target.closest('.qsel'))return;if(Date.now()-Q.nc<400)return;const c=e.target.closest('.qc');if(!c)return;const i=+c.dataset.i,tf=QTF[i];
   if(e.target.closest('.qr')){Q.off[i]=0;quadDraw(i);return}
   if(e.target.closest('.qx')){Q.sel=null;quadOpen(tf);return}
