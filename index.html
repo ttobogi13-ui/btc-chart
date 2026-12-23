@@ -268,7 +268,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 112 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 113 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -795,8 +795,8 @@ async function quadLoad(){const sym=S.sym,ex=S.ex,coin=sym.replace('USDT',''),ke
     if(key===S.sym+S.ex&&k.length>30)Q.k[tf]=k}catch(_){if(tf===S.tf&&S.live&&key===S.sym+S.ex)Q.k[tf]=S.k}}));quadDraw()}
 function quadTick(p){if(!Q.on||!(p>0))return;for(const tf in Q.k){const K=Q.k[tf];if(!K||K===S.k)continue;const L=K[K.length-1];L.c=p;if(p>L.h)L.h=p;if(p<L.l)L.l=p}
   const n=Date.now();if(n-Q.at>6e4)quadLoad();else if(n-Q.dr>1500)quadDraw()}
-function quadLayout(){const g=$('#quad'),r=$('#fig').getBoundingClientRect(),wide=r.width>r.height*1.15,n=Q.n;
-  const row=wide&&n!==2;g.style.gridTemplateColumns=n===4?'1fr 1fr':row?`repeat(${n},1fr)`:'1fr';g.style.gridTemplateRows=n===4?'1fr 1fr':row?'1fr':`repeat(${n},1fr)`;
+function quadLayout(){const g=$('#quad'),n=Q.n;
+  g.style.gridTemplateColumns=n===4?'1fr 1fr':'1fr';g.style.gridTemplateRows=n===4?'1fr 1fr':`repeat(${n},1fr)`;
   for(let i=0;i<4;i++)$('#q-'+i).style.display=i<n?'':'none';$('#qnSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===n))}
 function quadDraw(only){if(!Q.on)return;if(only==null)Q.dr=Date.now();for(let qi=0;qi<Q.n;qi++){if(only!=null&&qi!==only)continue;const tf=QTF[qi],cell=$('#q-'+qi);if(!cell)continue;const el=cell.querySelector('.qs'),sel=cell.querySelector('.qsel');if(!sel.options.length)sel.innerHTML=QALL.map(t=>`<option value="${t}">${TFN[t]}</option>`).join('');if(sel.value!==tf&&document.activeElement!==sel)sel.value=tf;
   const K=Q.k[tf],r=cell.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height),tx=sel.getBoundingClientRect().width+8;
