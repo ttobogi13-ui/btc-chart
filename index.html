@@ -269,7 +269,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 119 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 120 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -795,8 +795,8 @@ async function quadLoad(){const sym=S.sym,ex=S.ex,coin=sym.replace('USDT',''),ke
     if(ex==='okx'){const j=await getJ(`https://www.okx.com/api/v5/market/candles?instId=${coin}-USDT-SWAP&bar=${OKB[tf]}&limit=300`);k=j.data.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[6]})).sort((a,b)=>a.t-b.t)}
     else{const j=await getJ(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${tf}&limit=300`);k=j.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}))}
     if(key===S.sym+S.ex&&k.length>30)Q.k[tf]=k}catch(_){if(tf===S.tf&&S.live&&key===S.sym+S.ex)Q.k[tf]=S.k}}));quadDraw();
-  // open interest per pane (5m to 1d only; exchanges publish none for longer bars). OKX sends no CORS header on its history, so a browser cannot read it: Binance's is used in both modes
-  if(!S.oiOn)return;await Promise.all([...new Set(QTF.slice(0,Q.n))].filter(tf=>OIP.has(tf)).map(async tf=>{try{const j=await getJ(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${sym}&period=${tf}&limit=30`);
+  // open interest per pane, always shown (the 미결제약정 button only controls the graph on the single chart) (5m to 1d only; exchanges publish none for longer bars). OKX sends no CORS header on its history, so a browser cannot read it: Binance's is used in both modes
+  await Promise.all([...new Set(QTF.slice(0,Q.n))].filter(tf=>OIP.has(tf)).map(async tf=>{try{const j=await getJ(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${sym}&period=${tf}&limit=30`);
     const r=j.map(a=>({t:+a.timestamp,v:+a.sumOpenInterestValue})).filter(a=>a.t&&a.v>0).sort((a,b)=>a.t-b.t);if(key===S.sym+S.ex)(Q.oi=Q.oi||{})[tf]=r}catch(_){}}));quadDraw()}
 function quadTick(p){if(!Q.on||!(p>0))return;for(const tf in Q.k){const K=Q.k[tf];if(!K||K===S.k)continue;const L=K[K.length-1];L.c=p;if(p>L.h)L.h=p;if(p<L.l)L.l=p}
   const n=Date.now();if(n-Q.at>6e4)quadLoad();else if(n-Q.dr>1500)quadDraw()}
@@ -809,7 +809,7 @@ function quadDraw(only){if(!Q.on)return;if(only==null)Q.dr=Date.now();for(let qi
   const N=K.length,big=W>=300,fs=big?11:10,mL=2,mR=big?54:46,
     // trendline tags sit in the header next to the trend/RSI text (short form when tight); a pane too narrow for that gets its own row above the plot
     tls=S.tl?tlCalc(K,tf):[],tW=(t,z=fs,b=500)=>{const c=Q.cx||(Q.cx=document.createElement('canvas').getContext('2d'));c.font=`${b} ${z}px ${getComputedStyle(el).fontFamily}`;return c.measureText(t).width},lastC=K[N-1].c,tgs=sh=>tls.map(t=>{const b=t.sg*(lastC-t.v)>0,p=fmt(t.v,t.v>=1000?0:undefined);return{c:t.c,b,t:sh?(b?`${t.sg>0?'돌파':'이탈'} ${p} ${t.sg>0?'↑':'↓'}`:`${t.sg>0?'하락':'상승'}${sh<2?'선':''} ${p}`):`${t.sg>0?'하락선':'상승선'} ${p} ${t.sg>0?(b?'돌파 ↑':'아래'):(b?'이탈 ↓':'위')}`}}),tgW=a=>a.reduce((q,t)=>q+tW(t.t,fs,700)+9,0),
-    oiR=S.oiOn&&Q.oi&&Q.oi[tf]&&Q.oi[tf].length>7?Q.oi[tf]:null,oiC=oiR?(oiR[oiR.length-1].v/oiR[oiR.length-7].v-1)*100:null,oiT=oiR?(oiC>=0?'+':'−')+Math.abs(oiC).toFixed(1)+'%':S.oiOn&&OIP.has(tf)?'–':'',hx=tx+(oiT?tW('미결 '+oiT,fs,700)+9:0),tgF=[0,1,2].map(tgs),tgIn=tgF.find((a,k)=>hx+tgW(a)<=W-2),tgL=tgIn||tgF.slice(1).find(a=>mL+2+tgW(a)<=W)||tgF[2],pT=27+(tls.length&&!tgIn?fs+7:0),pB=big?16:14,pW=W-mL-mR,nS=(S.rsiOn?1:0)+(S.macd?1:0),hS=nS?(q=>H-pT-pB-nS*q>=60?q:0)(Math.round(Math.max(24,Math.min(big?46:38,(H-pT-pB)*.17)))):0,pH=H-pT-pB-nS*hS,VIS=Q.vis[qi]?Math.max(15,Math.min(N,Math.round(Q.vis[qi]))):Math.max(28,Math.min(N,110,Math.round(pW/(big?7.5:5)))),po=Q.off[qi]=Math.max(-Math.floor(VIS*.6),Math.min(N-VIS,Q.off[qi]||0)),i0=N-Math.round(po)-VIS,E=Math.min(N,i0+VIS),step=pW/(VIS+2.5),x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,step*0.62),price=K[N-1].c;
+    oiR=Q.oi&&Q.oi[tf]&&Q.oi[tf].length>7?Q.oi[tf]:null,oiC=oiR?(oiR[oiR.length-1].v/oiR[oiR.length-7].v-1)*100:null,oiT=oiR?(oiC>=0?'+':'−')+Math.abs(oiC).toFixed(1)+'%':OIP.has(tf)?'–':'',hx=tx+(oiT?tW('미결 '+oiT,fs,700)+9:0),tgF=[0,1,2].map(tgs),tgIn=tgF.find((a,k)=>hx+tgW(a)<=W-2),tgL=tgIn||tgF.slice(1).find(a=>mL+2+tgW(a)<=W)||tgF[2],pT=27+(tls.length&&!tgIn?fs+7:0),pB=big?16:14,pW=W-mL-mR,nS=(S.rsiOn?1:0)+(S.macd?1:0),hS=nS?(q=>H-pT-pB-nS*q>=60?q:0)(Math.round(Math.max(24,Math.min(big?46:38,(H-pT-pB)*.17)))):0,pH=H-pT-pB-nS*hS,VIS=Q.vis[qi]?Math.max(15,Math.min(N,Math.round(Q.vis[qi]))):Math.max(28,Math.min(N,110,Math.round(pW/(big?7.5:5)))),po=Q.off[qi]=Math.max(-Math.floor(VIS*.6),Math.min(N-VIS,Q.off[qi]||0)),i0=N-Math.round(po)-VIS,E=Math.min(N,i0+VIS),step=pW/(VIS+2.5),x=i=>mL+(i-i0+.5)*step,cw=Math.max(1,step*0.62),price=K[N-1].c;
   let lo=Infinity,hi=-Infinity;for(let i=i0;i<E;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h)}const LOG=TF[tf]>=864e5&&lo>0;
   const bU=[],bL=[],bM=[];if(S.bb)for(let i=i0;i<E;i++){const j0=Math.max(0,i-19),n=i-j0+1;let m=0,sd=0;for(let j=j0;j<=i;j++)m+=K[j].c;m/=n;for(let j=j0;j<=i;j++)sd+=(K[j].c-m)**2;sd=Math.sqrt(sd/n);bM.push(m);bU.push(m+2*sd);bL.push(m-2*sd)}if(LOG){const f=Math.pow(hi/lo,0.06);lo/=f;hi*=f}else{const pd=(hi-lo)*0.06||1;lo-=pd;hi+=pd}
   const LR=LOG?Math.log(hi/lo):1,y=LOG?(p=>p>0?pT+Math.log(hi/p)/LR*pH:pT+pH+9999):(p=>pT+(hi-p)/(hi-lo)*pH),inY=v=>v>=pT+4&&v<=pT+pH-2,C=K.map(k=>k.c),id='qc'+qi;
@@ -1106,7 +1106,7 @@ const TG=[['bbTog','bb'],['haTog','ha'],['fibTog','fib'],['stTog','st'],['rsiTog
 const togSync=()=>{TG.forEach(([id,k])=>$('#'+id).setAttribute('aria-pressed',!!S[k]));$('#bbLeg').hidden=!S.bb;$('#tlLeg').hidden=!S.tl;$('#fig').style.setProperty('--xp',((S.rsiOn?1:0)+(S.macd?1:0)+(S.srsi?1:0))*106+'px')};
 {const g=$('#gear'),t=$('#tools');g.addEventListener('click',e=>{e.stopPropagation();t.hidden=!t.hidden;g.setAttribute('aria-expanded',!t.hidden)});
  document.addEventListener('click',e=>{if(!t.hidden&&!t.contains(e.target)&&e.target!==g){t.hidden=true;g.setAttribute('aria-expanded','false')}})}
-TG.forEach(([id,k])=>$('#'+id).addEventListener('click',()=>{S[k]=!S[k];togSync();save();draw();quadDraw();if(k==='wk')wkSync();if(k==='evOn')calRender();if(k==='dvOn')render();if(k==='oiOn'&&S.oiOn&&Q.on)quadLoad()}));
+TG.forEach(([id,k])=>$('#'+id).addEventListener('click',()=>{S[k]=!S[k];togSync();save();draw();quadDraw();if(k==='wk')wkSync();if(k==='evOn')calRender();if(k==='dvOn')render()}));
 // typed leverage: use it as soon as it is a valid number, tidy the box when the field is left
 $('#lev').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(!(v>=1))return;S.lev=Math.min(125,v);position()});
 $('#lev').addEventListener('change',e=>{e.target.value=S.lev;position()});
