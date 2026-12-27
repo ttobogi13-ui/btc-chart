@@ -269,7 +269,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 121 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 122 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -320,7 +320,7 @@ async function loadOKX(){
     OKOI[S.tf]?first([`${O}/rubik/stat/contracts/open-interest-history?instId=${inst}&period=${OKOI[S.tf]}&limit=100`,`${O}/rubik/stat/contracts/open-interest-volume?ccy=${coin}&period=${oiP3}`]):null,
     first([`${O}/rubik/stat/contracts/long-short-account-ratio-contract?instId=${inst}&period=${OKOI[S.tf]||lsP3}&limit=5`,`${O}/rubik/stat/contracts/long-short-account-ratio?ccy=${coin}&period=${lsP3}`,`${O}/rubik/stat/contracts/long-short-account-ratio-contract-top-trader?instId=${inst}&period=${OKOI[S.tf]||lsP3}&limit=5`])]);
   S.fund=fr&&fr[0]?num(fr[0].fundingRate):null;
-  try{const lq=await getJ(`${O}/public/liquidation-orders?instType=SWAP&uly=${coin}-USDT&state=filled`);if(lq&&Array.isArray(lq.data))for(const g of lq.data){if(g.instId&&g.instId!==inst)continue;for(const z of g.details||[])lqOkx(S.sym,coin,z)}lqSave()}catch(_){}
+  S.lqOk='';try{const lq=await getJ(`${O}/public/liquidation-orders?instType=SWAP&uly=${coin}-USDT&state=filled`);if(lq&&lq.code==='0'&&Array.isArray(lq.data))S.lqOk=S.sym;if(lq&&Array.isArray(lq.data))for(const g of lq.data){if(g.instId&&g.instId!==inst)continue;for(const z of g.details||[])lqOkx(S.sym,coin,z)}lqSave()}catch(_){}
   S.oi=oi?oi.map(r=>({t:rowTs(r),v:Array.isArray(r)?(r.length>=4?num(r[3]):num(r[1])):num(r.oiUsd??r.oi)})).filter(r=>r.t&&r.v>0).sort((a,b)=>a.t-b.t):[];
   if(S.oi.length>1){const last=S.oi[S.oi.length-1].t;S.oi=S.oi.filter(r=>(last-r.t)%TF[S.tf]===0)}
   S.oiSrc='okx';
@@ -463,7 +463,9 @@ function signals(){
    const lv=r=>r.sc>=3?['bad','높음']:r.sc>=2?['warn','주의']:['ok','낮음'],a=lv(lq),b=lv(sq2),why=r=>r.hit.length?r.hit.join(', '):'해당 조건 없음',w=[a[0],b[0]].includes('bad')?'bad':[a[0],b[0]].includes('warn')?'warn':'ok';
    L.push([w,`스퀴즈 위험 · 롱 <span style="color:var(--${a[0]})">${a[1]}</span> · 숏 <span style="color:var(--${b[0]})">${b[1]}</span>`,`롱: ${why(lq)}${lq.sc>=2?'. 급락하면 롱 청산이 연쇄로 터질 수 있습니다':''}<br>숏: ${why(sq2)}${sq2.sc>=2?'. 급등하면 숏 청산이 연쇄로 터질 수 있습니다':''}`])}
   {const LL=(LQ[S.sym]||[]).filter(z=>Date.now()-z.t<=36e5);if(S.live&&LL.length){const l=LL.reduce((a,z)=>a+(z.side==='long'?z.usd:0),0),sh=LL.reduce((a,z)=>a+(z.side==='short'?z.usd:0),0),big=S.sym==='BTCUSDT'?5e5:2e5;
-   L.push(l>=big&&l>sh*3?['warn','롱 청산 몰림',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}. 투매가 이어지거나 곧 반등할 수 있는 자리입니다`]:sh>=big&&sh>l*3?['warn','숏 청산 몰림',`최근 1시간 숏 ${usdS(sh)} · 롱 ${usdS(l)}. 급등이 이어지거나 곧 되돌릴 수 있는 자리입니다`]:['ok','실제 청산 균형',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}`])}}
+   L.push(l>=big&&l>sh*3?['warn','롱 청산 몰림',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}. 투매가 이어지거나 곧 반등할 수 있는 자리입니다`]:sh>=big&&sh>l*3?['warn','숏 청산 몰림',`최근 1시간 숏 ${usdS(sh)} · 롱 ${usdS(l)}. 급등이 이어지거나 곧 되돌릴 수 있는 자리입니다`]:['ok','실제 청산 균형',`최근 1시간 롱 ${usdS(l)} · 숏 ${usdS(sh)}`])}
+   // keep the row when there is nothing to show; OKX's list confirms "none", Binance only streams while the app is open
+   else if(S.live)L.push(S.ex==='okx'?(S.lqOk===S.sym?['ok','실제 청산 없음','최근 1시간 청산 없음']:['ok','실제 청산','청산 자료를 받지 못했습니다']):['ok','실제 청산','앱을 켠 뒤 최근 1시간 안에 들어온 청산 없음'])}
   {const tn=TFN[S.tf]||S.tf;$('#sigTf').textContent=`${S.sym.replace('USDT','')} · ${/봉$/.test(tn)?tn:tn+'봉'} 기준`}
   $('#sig').innerHTML=L.map(([c,t,d])=>`<li><span class="dot ${c}"></span><b>${t}</b><small>${d}</small></li>`).join('');
   const bad=L.filter(x=>x[0]==='bad').length,warn=L.filter(x=>x[0]==='warn').length;
