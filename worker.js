@@ -47,12 +47,13 @@ function tlCalc(K, tf) {
   let tol = 0; for (let i = s0; i < NN; i++) tol += F(K[i].h) - F(K[i].l); tol = tol / M * 0.25;
   const tl = (pv, g, sg) => {
     let best = null;
-    for (const a0 of pv) {
-      let b0 = -1, s1 = 0; for (const i of pv) { if (i < a0 + 2 * w) continue; const sl = (g(i) - g(a0)) / (i - a0); if (b0 < 0 || sg * (sl - s1) > 0) { b0 = i; s1 = sl; } }
+    // 고점(저점) 사이는 2w봉 이상, 그렇게 해서 선이 하나도 없을 때만 w봉 이상으로 다시 찾음
+    for (const gap of [2 * w, w]) { if (best) break; for (const a0 of pv) {
+      let b0 = -1, s1 = 0; for (const i of pv) { if (i < a0 + gap) continue; const sl = (g(i) - g(a0)) / (i - a0); if (b0 < 0 || sg * (sl - s1) > 0) { b0 = i; s1 = sl; } }
       if (b0 < 0 || sg * s1 >= 0) continue;
       let t = 0; for (const i of pv) if (i >= a0 && Math.abs(g(i) - g(a0) - s1 * (i - a0)) <= tol) t++;
       const sc = t * 1e6 - Math.abs(g(a0) + s1 * (NN - 1 - a0) - F(K[NN - 1].c)) / (tol || 1); if (!best || sc > best.sc) best = { a: a0, bs: s1, sc };
-    }
+    } }
     if (best) out.push({ sg, v: FI(g(best.a) + best.bs * (NN - 1 - best.a)) });
   };
   tl(ph, i => F(K[i].h), 1); tl(pl, i => F(K[i].l), -1); return out;

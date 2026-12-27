@@ -269,7 +269,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 122 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 123 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -781,9 +781,10 @@ function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return (f<
 function tlCalc(K,tf){const NN=K.length,out=[];if(NN<=20)return out;const M=Math.min(180,NN),s0=NN-M,w=Math.max(2,Math.round(M/25)),ph=[],pl=[],LG=TF[tf]>=864e5,F=LG?Math.log:(v=>v),FI=LG?Math.exp:(v=>v);
   for(let i=s0+w;i<NN-w;i++){let h=1,l=1;for(let j=i-w;j<=i+w;j++){if(K[j].h>K[i].h)h=0;if(K[j].l<K[i].l)l=0}if(h)ph.push(i);if(l)pl.push(i)}
   let tol=0;for(let i=s0;i<NN;i++)tol+=F(K[i].h)-F(K[i].l);tol=tol/M*0.25;
+  // (pivots at least 2w bars apart; only when that finds no line at all, w bars apart)
   // from every pivot, the tangent to later pivots is the one line nothing pokes through; keep the one most pivots touch, then the one nearest the current price
-  const tl=(pv,g,sg,c,nm)=>{let best=null;for(const a0 of pv){let b0=-1,s1=0;for(const i of pv){if(i<a0+2*w)continue;const sl=(g(i)-g(a0))/(i-a0);if(b0<0||sg*(sl-s1)>0){b0=i;s1=sl}}
-      if(b0<0||sg*s1>=0)continue;let t=0;for(const i of pv)if(i>=a0&&Math.abs(g(i)-g(a0)-s1*(i-a0))<=tol)t++;const sc=t*1e6-Math.abs(g(a0)+s1*(NN-1-a0)-F(K[NN-1].c))/(tol||1);if(!best||sc>best.sc)best={a:a0,b:b0,bs:s1,sc}}
+  const tl=(pv,g,sg,c,nm)=>{let best=null;for(const gap of [2*w,w]){if(best)break;for(const a0 of pv){let b0=-1,s1=0;for(const i of pv){if(i<a0+gap)continue;const sl=(g(i)-g(a0))/(i-a0);if(b0<0||sg*(sl-s1)>0){b0=i;s1=sl}}
+      if(b0<0||sg*s1>=0)continue;let t=0;for(const i of pv)if(i>=a0&&Math.abs(g(i)-g(a0)-s1*(i-a0))<=tol)t++;const sc=t*1e6-Math.abs(g(a0)+s1*(NN-1-a0)-F(K[NN-1].c))/(tol||1);if(!best||sc>best.sc)best={a:a0,b:b0,bs:s1,sc}}}
     if(!best)return;const {a,b,bs}=best,at=i=>FI(g(a)+bs*(i-a));out.push({a,b,at,sg,c,nm,v:at(NN-1)})};
   tl(ph,i=>F(K[i].h),1,'#ff7043','하락 추세선');tl(pl,i=>F(K[i].l),-1,'#26c6da','상승 추세선');return out}
 // support/resistance clusters for any candle array (same rule as analyze)
