@@ -269,7 +269,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 123 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 124 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -538,7 +538,7 @@ function wsClose(){clearTimeout(WS.t);clearInterval(WS.ping);WS.s.forEach(w=>{w.
 function wsOpen(){
   const key=S.ex+'|'+S.sym+'|'+S.tf;
   if(WS.key===key&&WS.s.length&&WS.s.every(w=>w.readyState<2))return;
-  wsClose();if(!('WebSocket' in window))return;WS.key=key;
+  wsClose();if(!('WebSocket' in window))return;WS.key=key;WS.at=Date.now();
   const down=()=>{if(WS.key!==key)return;WS.ok=false;wsStat();clearTimeout(WS.t);WS.t=setTimeout(()=>{if(WS.key===key){WS.key='';wsOpen()}},Math.min(30000,2000*2**Math.min(4,WS.retry++)))};
   const mk=(u,onmsg,onopen)=>{let w;try{w=new WebSocket(u)}catch(_){down();return}
     w.onopen=()=>{WS.retry=0;WS.ok=true;wsStat();if(onopen)onopen(w)};w.onmessage=e=>{if(e.data==='pong')return;try{onmsg(JSON.parse(e.data))}catch(_){}};w.onclose=down;w.onerror=()=>{};WS.s.push(w)};
@@ -553,12 +553,14 @@ function wsOpen(){
     WS.ping=setInterval(()=>WS.s.forEach(w=>{if(w.readyState===1)w.send('ping')}),20000);
   }
 }
+// a socket can die silently (sleep, network change, blocked proxy): it still reads as open but no price arrives. Reconnect after 20s without a price
+setInterval(()=>{if(document.hidden||!S.live||!WS.key||!WS.s.length||Date.now()-WS.at<20000)return;WS.key='';wsOpen();if(!S.busy&&Date.now()-(S.at||0)>15000){S.busy=1;load(false).finally(()=>S.busy=0)}},5000);
 let tickPend=false;
 function tick(k){
   if(k&&S.k.length){const K=S.k,L=K[K.length-1],prev=L.c;
     if(S.tf==='1y'){L.h=Math.max(L.h,k.h);L.l=Math.min(L.l,k.l);L.c=k.c}
     else if(k.t===L.t)K[K.length-1]=k;else if(k.t>L.t)K.push(k);else return;
-    alertCheck(prev,k.c);quadTick(k.c)}
+    WS.at=Date.now();alertCheck(prev,k.c);quadTick(k.c)}
   if(tickPend||document.hidden||!S.k.length)return;tickPend=true;
   setTimeout(()=>{tickPend=false;if(document.hidden)return;S.at=new Date();analyze();render()},400);
 }
@@ -812,11 +814,14 @@ async function quadLoad(){quadLiq();const sym=S.sym,ex=S.ex,coin=sym.replace('US
   await Promise.all([...new Set(QTF.slice(0,Q.n))].map(async tf=>{try{let k;
     if(ex==='okx'){const j=await getJ(`https://www.okx.com/api/v5/market/candles?instId=${coin}-USDT-SWAP&bar=${OKB[tf]}&limit=300`);k=j.data.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[6]})).sort((a,b)=>a.t-b.t)}
     else{const j=await getJ(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${tf}&limit=300`);k=j.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}))}
-    if(key===S.sym+S.ex&&k.length>30)Q.k[tf]=k}catch(_){if(tf===S.tf&&S.live&&key===S.sym+S.ex)Q.k[tf]=S.k}}));quadDraw();
+    if(key===S.sym+S.ex&&k.length>30){const pv=Q.k[tf],pl=pv&&pv!==S.k&&pv[pv.length-1];if(pl&&pl.t===k[k.length-1].t+TF[tf])k.push(pl);/* keep the bar we already started if the exchange does not list it yet */Q.k[tf]=k}}catch(_){if(tf===S.tf&&S.live&&key===S.sym+S.ex)Q.k[tf]=S.k}}));quadDraw();
   // open interest per pane, always shown (the 미결제약정 button only controls the graph on the single chart) (5m to 1d only; exchanges publish none for longer bars). OKX sends no CORS header on its history, so a browser cannot read it: Binance's is used in both modes
   await Promise.all([...new Set(QTF.slice(0,Q.n))].filter(tf=>OIP.has(tf)).map(async tf=>{try{const j=await getJ(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${sym}&period=${tf}&limit=30`);
     const r=j.map(a=>({t:+a.timestamp,v:+a.sumOpenInterestValue})).filter(a=>a.t&&a.v>0).sort((a,b)=>a.t-b.t);if(key===S.sym+S.ex)(Q.oi=Q.oi||{})[tf]=r}catch(_){}}));quadDraw()}
-function quadTick(p){if(!Q.on||!(p>0))return;for(const tf in Q.k){const K=Q.k[tf];if(!K||K===S.k)continue;const L=K[K.length-1];L.c=p;if(p>L.h)L.h=p;if(p<L.l)L.l=p}
+function quadTick(p){if(!Q.on||!(p>0))return;for(const tf in Q.k){const K=Q.k[tf];if(!K||K===S.k)continue;const L=K[K.length-1],nt=L.t+TF[tf];
+    // the bar has ended: start the next one right away, then fetch the exchange's own bars a few seconds later
+    if(TF[tf]<=6048e5&&Date.now()>=nt){K.push({t:nt,o:p,h:p,l:p,c:p,v:0});Q.at=Math.min(Q.at,Date.now()-55e3);continue}
+    L.c=p;if(p>L.h)L.h=p;if(p<L.l)L.l=p}
   const n=Date.now();if(n-Q.at>6e4)quadLoad();else if(n-Q.dr>1500)quadDraw()}
 function quadLayout(){const g=$('#quad'),n=Q.n;$('#fig').classList.toggle('q3',n===3);$('#fig').classList.toggle('q2',n===2);
   g.style.gridTemplateColumns=n===4?'1fr 1fr':'1fr';g.style.gridTemplateRows=n===4?'1fr 1fr':`repeat(${n},1fr)`;
