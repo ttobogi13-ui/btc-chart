@@ -269,7 +269,7 @@ input[type=range]{flex:1;accent-color:var(--ink);min-width:120px}
     <div><h3>거래량과 미결제약정</h3><p>돌파할 때 거래량이 평균보다 크면 신뢰도가 올라갑니다. 가격과 함께 미결제약정이 급증하면 레버리지가 쌓인 것이라 급락·급등 위험이 커집니다.</p></div>
   </div>
   </div>
-  <p class="foot">버전 124 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
+  <p class="foot">버전 125 · 투자 조언이 아니라 위험을 점검하는 보조 도구입니다. 지지·저항과 청산가는 계산된 추정치이며, 최종 판단과 책임은 본인에게 있습니다.</p>
 </div></div>
 
 <script>try{localStorage.removeItem('lv-wh')}catch(_){}
@@ -826,6 +826,8 @@ function quadTick(p){if(!Q.on||!(p>0))return;for(const tf in Q.k){const K=Q.k[tf
 function quadLayout(){const g=$('#quad'),n=Q.n;$('#fig').classList.toggle('q3',n===3);$('#fig').classList.toggle('q2',n===2);
   g.style.gridTemplateColumns=n===4?'1fr 1fr':'1fr';g.style.gridTemplateRows=n===4?'1fr 1fr':`repeat(${n},1fr)`;
   for(let i=0;i<4;i++)$('#q-'+i).style.display=i<n?'':'none';$('#qnSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===n))}
+// Heikin-Ashi candles, for drawing only: levels, indicators and prices keep using the real bars
+function haCalc(K){const H=[];for(let i=0;i<K.length;i++){const k=K[i],c=(k.o+k.h+k.l+k.c)/4,o=i?(H[i-1].o+H[i-1].c)/2:(k.o+k.c)/2;H.push({o,c,h:Math.max(k.h,o,c),l:Math.min(k.l,o,c)})}return H}
 function quadDraw(only){if(!Q.on)return;if(only==null)Q.dr=Date.now();for(let qi=0;qi<Q.n;qi++){if(only!=null&&qi!==only)continue;const tf=QTF[qi],cell=$('#q-'+qi);if(!cell)continue;const el=cell.querySelector('.qs'),sel=cell.querySelector('.qsel');if(!sel.options.length)sel.innerHTML=QALL.map(t=>`<option value="${t}">${TFN[t]}</option>`).join('');if(sel.value!==tf&&document.activeElement!==sel)sel.value=tf;
   const K=Q.k[tf],r=cell.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height),tx=sel.getBoundingClientRect().width+8;
   if(!K||W<60||H<60){el.innerHTML=`<svg viewBox="0 0 ${W||100} ${H||100}"><text x="8" y="40">${K?'':'불러오는 중…'}</text></svg>`;continue}
@@ -862,7 +864,7 @@ function quadDraw(only){if(!Q.on)return;if(only==null)Q.dr=Date.now();for(let qi
       if(yy<pT+2||yy>pT+pH-2){srOff.push({dir:yy<pT+2?1:-1,c,t:(yy<pT+2?'↑ ':'↓ ')+t});return}if(tw(t)>pW-4)t=t.slice(2);if(tw(t)>pW-4)t=t.replace(' USDT','');const w=tw(t),ty=yy-fs-6<pT+2?yy+3:yy-fs-6;
       o+=`<line x1="${mL}" x2="${mL+pW}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${c}" stroke-width="1" opacity=".5"/><text x="${(ty<pT+5?Math.max(mL,mL+pW-w-2):mL)+4}" y="${(ty+fs).toFixed(1)}" style="font-size:${fs}px;font-weight:400;fill:${c};opacity:.7">${t}</text>`})}
   // candles last, on top of the indicator lines and the position tag
-  for(let i=i0;i<E;i++){const k=K[i],c=k.c>=k.o?'var(--up)':'var(--dn)',X=x(i);o+=`<line x1="${X.toFixed(1)}" x2="${X.toFixed(1)}" y1="${y(k.h).toFixed(1)}" y2="${y(k.l).toFixed(1)}" stroke="${c}" stroke-width="${cw<2?.8:1}"/><rect x="${(X-cw/2).toFixed(1)}" y="${y(Math.max(k.o,k.c)).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1,Math.abs(y(k.o)-y(k.c))).toFixed(1)}" fill="${c}"/>`}
+  const CK=S.ha?haCalc(K):K;for(let i=i0;i<E;i++){const k=CK[i],c=k.c>=k.o?'var(--up)':'var(--dn)',X=x(i);o+=`<line x1="${X.toFixed(1)}" x2="${X.toFixed(1)}" y1="${y(k.h).toFixed(1)}" y2="${y(k.l).toFixed(1)}" stroke="${c}" stroke-width="${cw<2?.8:1}"/><rect x="${(X-cw/2).toFixed(1)}" y="${y(Math.max(k.o,k.c)).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1,Math.abs(y(k.o)-y(k.c))).toFixed(1)}" fill="${c}"/>`}
   o+='</g>';
   // trendline status tags: broken ones are filled
   {let xx=tgIn?hx:mL+2;const base=tgIn?17:27+hL+fs-1,lim=W;for(const t of tgL){const w=tW(t.t,fs,t.b?700:500)+7;if(xx+w>lim)break;o+=`${t.b?`<rect x="${xx.toFixed(1)}" y="${base-fs}" width="${w.toFixed(1)}" height="${fs+4}" rx="3" fill="${t.c}"/>`:''}<text x="${(xx+3.5).toFixed(1)}" y="${base}" style="font-size:${fs}px;font-weight:${t.b?700:500};fill:${t.b?'#111':t.c}">${t.t}</text>`;xx+=w+2}}
@@ -911,7 +913,7 @@ function draw(){if(Q.on){S.tlv={};if(S.tl&&S.k&&S.k.length)for(const t of tlCalc
   let lo=Infinity,hi=-Infinity;for(let i=i0;i<N;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h)}
   const LOG=TF[S.tf]>=864e5&&lo>0;
   if(S.bb)for(let i=i0;i<N;i++){hi=Math.max(hi,A.bbU[i]);if(!LOG||A.bbL[i]>lo*0.5)lo=Math.min(lo,A.bbL[i])}
-  const CK=S.ha?(()=>{const H=[];for(let i=0;i<N;i++){const k=K[i],c=(k.o+k.h+k.l+k.c)/4,o=i?(H[i-1].o+H[i-1].c)/2:(k.o+k.c)/2;H.push({o,c,h:Math.max(k.h,o,c),l:Math.min(k.l,o,c)})}return H})():K;
+  const CK=S.ha?haCalc(K):K;
   const r0=A.res[0],s0=A.sup[0];if(r0&&r0.p<A.price*1.2)hi=Math.max(hi,r0.p);if(s0&&s0.p>A.price*0.8)lo=Math.min(lo,s0.p);
   if(LOG){const f=Math.pow(hi/lo,0.05);lo/=f;hi*=f}else{const pd=(hi-lo)*0.05;lo-=pd;hi+=pd}
   const LR=LOG?Math.log(hi/lo):1,PT_=p=>LOG?Math.log(p):p,PI_=v=>LOG?Math.exp(v):v;
